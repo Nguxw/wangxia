@@ -285,7 +285,8 @@ export class Ui {
       this.canFullscreen && this.item(document.fullscreenElement ? UI.exitFullscreen : UI.fullscreen, () => k.fullscreen(), 'fs'),
       this.item(this.crewed ? CREW.leave : UI.quit, () => k.quit()),
     );
-    p.replaceChildren(h('div', 'in', h('h2', '', UI.paused), ...this.extraPause(), menu));
+    const room = this.extraPause();
+    p.replaceChildren(room.length ? h('div', 'in duo', h('h2', '', UI.paused), h('div', 'room', ...room), menu) : h('div', 'in', h('h2', '', UI.paused), menu));
     this.open('pause');
   }
 

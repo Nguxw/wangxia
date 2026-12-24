@@ -29,6 +29,11 @@ export class LiftFrame {
     return { x: dx * this.c - dz * this.s, z: dx * this.s + dz * this.c };
   }
 
+  /** 站在轿厢里这个位置，脸朝哪边正好走得出门 */
+  outward(x: number, z: number): number {
+    return Math.atan2(x - this.x, z - this.z);
+  }
+
   solid(x0: number, z0: number, x1: number, z1: number, y0 = 0, y1 = 2.4): Solid {
     const a = this.world(x0, z0);
     const b = this.world(x1, z1);

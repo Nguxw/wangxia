@@ -329,7 +329,7 @@ export class MirrorSim implements Stage {
     this.nudge.x = this.nudge.z = 0;
     if (!s) return;
     this.player.load(s.you);
-    this.player.yaw = this.arrival.frame.theta;
+    this.player.yaw = this.arrival.frame.outward(this.player.x, this.player.z);
     this.progress.battery = s.battery;
   }
 

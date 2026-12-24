@@ -187,7 +187,7 @@ export const CREW = {
   me: '你',
   owner: '房主',
   rules: '几个人怎么玩',
-  reach: { wait: '正在接通牵线的服务', ok: '可以加入了', none: '牵线的服务一个都连不上。抄连接码也能进来。' },
+  reach: { wait: '正在接通牵线的服务', ok: '可以加入了', full: '人齐了', none: '牵线的服务一个都连不上。抄连接码也能进来。' },
   code: '房间号',
   codePh: '六位数字',
   enter: '进去',
@@ -217,7 +217,7 @@ export const CREW = {
     wait: '等他的回执',
     got: '收到了，正在连',
     bad: '这不是回执。要他屏幕上的那一串，整串复制。',
-    done: '{n} 进来了。下面这张是新的。',
+    done: '{n}进来了。下面这张是新的。',
     making: '正在做码',
   },
   reply: {

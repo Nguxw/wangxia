@@ -149,7 +149,7 @@ export class Game {
       this.last = 0;
       this.background(document.hidden);
     });
-    window.addEventListener('pagehide', () => this.store());
+    window.addEventListener('pagehide', () => (this.session ? this.coop.save(true, true) : this.store()));
     document.addEventListener('fullscreenchange', () => this.ui.syncFullscreen());
     this.canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();

@@ -148,6 +148,12 @@ export function unpackCard(text: string): Card | null {
 
 // ———— 线 ————
 
+/** 关掉或刷新页面时把线挂断，别人那边当场就知道，不用干等七秒 */
+const alive = new Set<RtcLink>();
+globalThis.addEventListener?.('pagehide', () => {
+  for (const l of [...alive]) l.close();
+});
+
 export class RtcLink implements Link {
   readonly pc: RTCPeerConnection;
   onText: (text: string) => void = () => {};
@@ -193,6 +199,7 @@ export class RtcLink implements Link {
   private opened(): void {
     if (this.isOpen || this.dead || this.sure.readyState !== 'open' || this.fast.readyState !== 'open') return;
     this.isOpen = true;
+    alive.add(this);
     this.heard = performance.now();
     this.pulse = window.setInterval(() => {
       if (performance.now() - this.heard > SILENCE) this.close();
@@ -315,6 +322,7 @@ export class RtcLink implements Link {
   close(): void {
     if (this.dead) return;
     this.dead = true;
+    alive.delete(this);
     clearInterval(this.pulse);
     this.pc.close();
     this.onClose();

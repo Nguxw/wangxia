@@ -167,6 +167,8 @@ export class CrewSim extends Level1Sim {
   private stand(m: CrewMember): void {
     const [x, z] = SPOTS[m.slot]!;
     this.putInCab(m, x, z);
+    // 站得偏的人直走会顶在门框上，让他一睁眼就冲着门口
+    m.player.yaw = this.arrival.frame.outward(m.player.x, m.player.z);
   }
 
   /** 房间里现在有几个人 */

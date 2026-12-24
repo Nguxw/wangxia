@@ -15,6 +15,8 @@ const ROOM_KEY = 'wangxia:room';
 const SEAT_KEY = 'wangxia:seat';
 /** 房主关掉页面多久之内还能接着开 */
 const KEEP = 6 * 3600_000;
+/** 这么久没存过，就当那个窗口已经关了 */
+const STALE = 12_000;
 const LOAD_WAIT = 12_000;
 const RELAY_WAIT = 12_000;
 
@@ -77,6 +79,8 @@ export class Coop {
   private openedAt = 0;
   private timer = 0;
   private savedAt = 0;
+  /** 页面正在关。之后浏览器还会再报一次“切到后台”，别让那次存档把它盖掉 */
+  private closing = false;
 
   constructor(private readonly game: CoopGame) {
     const { ui } = game;
@@ -93,6 +97,7 @@ export class Coop {
       joinByHand: (t, name) => this.joinByHand(t, name),
       again: () => this.retry(),
     });
+    window.addEventListener('pageshow', () => (this.closing = false));
     ui.extraTitle = () => this.titleItems();
     ui.extraPause = () => (this.room && this.session ? this.view.pauseBlock({ code: this.room.code, link: this.link(this.room.code), faces: this.room.faces, me: this.session.stage.slot, host: this.session.host }) : []);
     window.addEventListener('hashchange', () => this.fromLink());
@@ -118,7 +123,8 @@ export class Coop {
 
   /** 带着房间号或邀请码打开的页面。标题出来之后叫 */
   fromLink(): boolean {
-    if (this.room) return false;
+    // 没进成的那次不算在房间里，换一张邀请接着试
+    if (this.room && !(this.room instanceof GuestRoom && this.room.phase === 'fail' && !this.session)) return false;
     const card = /^#j=([\w-]+)/.exec(location.hash)?.[1];
     if (card) {
       this.hash('');
@@ -140,7 +146,7 @@ export class Coop {
   private titleItems(): HTMLElement[] {
     const { ui } = this.game;
     const s = this.loadRoom();
-    const mine = s && (store.get('session', 'wangxia:host') === s.code || Date.now() - s.at > 12_000);
+    const mine = s && (store.get('session', 'wangxia:host') === s.code || Date.now() - s.at >= STALE);
     return [
       mine ? ui.item(CREW.rejoin.replace('{c}', s.code), () => this.open(s)) : null,
       ui.item(CREW.host, () => this.open(null)),
@@ -234,14 +240,15 @@ export class Coop {
     });
   }
 
-  /** 房主那份进度：关掉页面再回来还能接着开 */
-  save(now = false): void {
+  /** 房主那份进度：关掉页面再回来还能接着开。left：页面正在关，下次打开不用怀疑还有一个窗口开着 */
+  save(now = false, left = false): void {
     const { room, session } = this;
     if (!(room instanceof HostRoom) || !(session instanceof HostSession) || !this.on || (!now && performance.now() - this.savedAt < 4000)) return;
     this.savedAt = performance.now();
+    this.closing ||= left;
     const data: SavedRoom = {
       code: room.code,
-      at: Date.now(),
+      at: Date.now() - (this.closing ? STALE : 0),
       seed: room.seed,
       progress: session.stage.progress,
       chalk: session.stage.chalk.serialize(),
@@ -358,6 +365,7 @@ export class Coop {
       this.game.freeze(false);
     } else {
       this.on = true;
+      this.game.resync();
       this.game.begin(m.full.shared.phase === 'intro' && !m.full.shared.pressed && m.full.time < 8);
     }
   }

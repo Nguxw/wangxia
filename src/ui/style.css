@@ -212,7 +212,13 @@ kbd { display: inline-block; min-width: 24px; height: 24px; line-height: 23px; p
 .pause .note { margin: 6px 0 0; font-size: 14px; color: var(--dim); }
 .pause .seats { max-width: 420px; }
 .pause .seats li { min-height: 32px; font-size: 15px; }
-.c-lost { z-index: 2; }
+.c-lost { z-index: 2; background: rgba(6,5,3,.97); }
+@container (min-width: 640px) {
+  .pause .duo { display: grid; grid-template-columns: max-content minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; column-gap: clamp(36px, 8cqw, 110px); max-width: 980px; }
+  .duo .room { grid-area: 1 / 2 / 3 / 3; }
+  .duo .menu { margin-top: clamp(6px, 3cqh, 34px); }
+}
+@container (min-width: 640px) and (max-height: 460px) { .pause .duo .menu { display: flex; } .duo .menu button { min-height: 38px; } }
 .tag { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 6px; font-size: 14px; letter-spacing: .06em; white-space: nowrap; color: #fff; text-shadow: 0 1px 3px #000, 0 0 10px #000; opacity: 0; will-change: transform; }
 .tag i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
 .p-knock { right: calc(var(--r) + 230px); bottom: var(--b); width: 50px; height: 50px; display: none; }

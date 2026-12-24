@@ -199,7 +199,7 @@ export class CrewUi {
   roomNow(faces: readonly Face[], reach: 'wait' | 'ok' | 'none'): void {
     if (this.roomSeats) this.drawSeats(this.roomSeats, faces, 0);
     if (this.roomState) {
-      this.roomState.textContent = CREW.reach[reach];
+      this.roomState.textContent = CREW.reach[faces.filter((f) => f.online).length === 4 ? 'full' : reach];
       this.roomState.classList.toggle('bad', reach === 'none');
     }
     for (const l of this.pauseSeats) if (l.isConnected) this.drawSeats(l, faces, this.me);
@@ -264,7 +264,8 @@ export class CrewUi {
 
   // ———— 加入 ————
 
-  join(o: { code: string; name: string }): void {
+  join(o: { code: string; name: string; paste?: boolean }): void {
+    this.name = o.name;
     let name = o.name;
     const code = h('input', 'text digits');
     code.type = 'text';
@@ -276,7 +277,7 @@ export class CrewUi {
     code.setAttribute('aria-label', CREW.code);
     const digits = () => code.value.replace(/\D/g, '');
     const go = () => {
-      if (digits().length === 6) this.hooks.join(digits(), name);
+      if (digits().length === 6) this.hooks.join(digits(), (this.name = name));
       else code.focus();
     };
     const enter = this.ui.item(CREW.enter, go, 'first');
@@ -298,18 +299,19 @@ export class CrewUi {
       return true;
     };
     const more = h('div', 'more', this.pasteBox(take), this.scanner(take), err);
-    more.hidden = true;
+    more.hidden = !o.paste;
     const open = this.ui.item(CREW.paste, () => {
       more.hidden = !more.hidden;
     });
     this.fill('join', this.ui.head(CREW.join), h('label', 'field', h('span', '', CREW.code), code), this.nameBox(o.name, (v) => (name = v)), h('div', 'menu go', enter, open, this.ui.item(CREW.rules, () => this.rules())), more);
     this.ui.open('join');
-    if (!o.code && matchMedia('(hover: hover)').matches) requestAnimationFrame(() => code.focus());
+    if (!o.code && !o.paste && matchMedia('(hover: hover)').matches) requestAnimationFrame(() => code.focus());
   }
 
   private waitState: HTMLElement | null = null;
   private waitSeats: HTMLElement | null = null;
   private waitGo: HTMLElement | null = null;
+  private name = '';
   me = 0;
 
   /** 正在找、进来了、进不去，都是这一页 */
@@ -338,9 +340,11 @@ export class CrewUi {
     }
     if (g) {
       const key = phase === 'fail' && why !== 'moved' && why !== 'over' ? 'again' : phase === 'in' ? 'in' : '';
+      // 找不到、连不到一起的时候，抄连接码是另一条路
+      const byHand = why === 'norelay' || why === 'nolink' || why === 'noroom';
       if (g.dataset.k !== key) {
         g.dataset.k = key;
-        g.replaceChildren(...(key === 'again' ? [this.ui.item(CREW.again, () => this.hooks.again(), 'first')] : key === 'in' ? [this.ui.item(CREW.rules, () => this.rules())] : []));
+        g.replaceChildren(...(key === 'again' ? [this.ui.item(CREW.again, () => this.hooks.again(), 'first'), byHand && this.ui.item(CREW.paste, () => this.join({ code: '', name: this.name, paste: true }))].filter((x) => !!x) : key === 'in' ? [this.ui.item(CREW.rules, () => this.rules())] : []));
       }
     }
     for (const p of this.pauseSeats) if (p.isConnected) this.drawSeats(p, faces, me);
