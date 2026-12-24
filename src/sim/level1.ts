@@ -96,6 +96,20 @@ const CORRIDOR: Rect = { x0: 15, y0: 6, x1: 20, y1: 7 };
 const FUSE_ROOM: Rect = { x0: 28, y0: 24, x1: 30, y1: 26 };
 const BREAKER_ROOM: Rect = { x0: 2, y0: 3, x1: 4, y1: 5 };
 
+/** 开门第一眼的布光：近处一池亮的，中间暗下去，远处又亮起来（自北向南，每行七盏） */
+const VISTA_LIGHT = [
+  [0.3, 0.25, 0.5, 0.55, 0.4, 0.2, 0.7],
+  [0.2, 0.3, 0.9, 1.2, 0.8, 0.25, 0.9],
+  [0.16, 0.2, 0.3, 0.35, 0.3, 0.2, 0.3],
+  [0.9, 0.4, 0.2, 0.18, 0.2, 0.16, 0.16],
+  [1.0, 0.5, 0.2, 0.16, 0.18, 0.9, 0.5],
+  [0.3, 0.2, 0.3, 0.5, 0.95, 1.1, 0.6],
+  [0.2, 0.18, 0.35, 0.3, 0.3, 0.35, 0.9],
+  [0.16, 0.3, 0.25, 0.2, 0.18, 0.2, 0.8],
+  [0.7, 0.3, 0.35, 0.95, 0.3, 0.2, 0.3],
+  [0.9, 0.35, 0.3, 0.6, 0.25, 0.16, 0.2],
+];
+
 export function buildLevel1(seed: number): LevelPlan {
   const rng = new Rng(seed, 'L1');
   const g = new Grid(W, H);
@@ -183,6 +197,8 @@ export function buildLevel1(seed: number): LevelPlan {
 
   const items = placeItems(g, rng, zone, key, locked);
   const props = placeProps(g, rng, zone, locked);
+  // 光和视线只认墙，摆件只挡人
+  const occ = new Occlusion(W, H, solids);
 
   for (const p of props) {
     const s = propSolid(p);
@@ -197,7 +213,7 @@ export function buildLevel1(seed: number): LevelPlan {
     lamps,
     lampAt,
     solids,
-    occ: new Occlusion(W, H, solids),
+    occ,
     arrival: { cell: c(ARRIVAL_CELL.x, ARRIVAL_CELL.y), dir: 0 },
     exit: { cell: c(EXIT_CELL.x, EXIT_CELL.y), dir: 3 },
     marks,
@@ -434,6 +450,18 @@ function openDeadEnds(g: Grid, rng: Rng, locked: Uint8Array, r: Rect, p: number)
 function placeLamps(g: Grid, rng: Rng, zone: Uint8Array, key: LevelPlan['key']): { lamps: LampSpec[]; lampAt: Int16Array } {
   const lamps: LampSpec[] = [];
   const lampAt = new Int16Array(W * H).fill(-1);
+  // 新旧灯管成片分布：有的地方亮得发白，有的地方昏着。明暗要有大块的起伏，才有纵深
+  const knots = Array.from({ length: 13 * 12 }, () => rng.next());
+  const field = (x: number, y: number): number => {
+    const fx = x / 2.7;
+    const fy = y / 2.7;
+    const ix = Math.floor(fx);
+    const iy = Math.floor(fy);
+    const u = fx - ix;
+    const v = fy - iy;
+    const k = (a: number, b: number) => knots[b * 13 + a]!;
+    return (k(ix, iy) * (1 - u) + k(ix + 1, iy) * u) * (1 - v) + (k(ix, iy + 1) * (1 - u) + k(ix + 1, iy + 1) * u) * v;
+  };
   for (let i = 0; i < W * H; i++) {
     const x = g.cx(i);
     const y = g.cy(i);
@@ -446,7 +474,7 @@ function placeLamps(g: Grid, rng: Rng, zone: Uint8Array, key: LevelPlan['key']):
       x: x * CELL + (alongX ? 1.8 : 1.5),
       z: y * CELL + (alongX ? 1.5 : 1.8),
       alongX,
-      power: rng.chance(0.14) ? rng.range(0.3, 0.5) : rng.range(0.72, 1.08),
+      power: Math.min(1.25, Math.max(0.16, 0.1 + 1.55 * field(x, y) ** 1.7 + rng.range(-0.12, 0.2))),
       status: zone[i] === 1 ? 'unpowered' : 'on',
       faulty: false,
     });
@@ -505,10 +533,10 @@ function placeLamps(g: Grid, rng: Rng, zone: Uint8Array, key: LevelPlan['key']):
   for (const l of lamps) {
     const x = g.cx(l.cell);
     const y = g.cy(l.cell);
-    if (x >= VISTA.x0 && x < VISTA.x1 && y >= VISTA.y0) {
+    if (x >= VISTA.x0 && x < VISTA.x1 && y >= VISTA.y0 && y < VISTA.y1) {
       l.status = 'on';
       l.faulty = false;
-      if (l.power < 0.6) l.power = 0.8;
+      l.power = VISTA_LIGHT[y - VISTA.y0]![x - VISTA.x0]!;
     }
   }
   lamps[lampAt[g.idx(6, 20)]!]!.faulty = true;
@@ -663,7 +691,7 @@ function propSolid(p: Prop): Solid | null {
     case 'roll':
       return box(p.size![0] / 2, 0.17, 0.32);
     case 'pipe':
-      return box(0.06, 0.06, 2.7);
+      return box(0.06, 0.06, 2.6);
     default:
       return null;
   }
