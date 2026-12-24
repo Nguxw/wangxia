@@ -17,7 +17,7 @@ export function sharedUniforms(grid: LightGrid, tex: TextureSet): Uniforms {
     uGridDim: { value: grid.dim },
     uLampTint: { value: new Vector3(1.16, 1.08, 0.86) },
     uBounceTint: { value: new Vector3(0.66, 0.51, 0.26) },
-    uAmbient: { value: 0.0055 },
+    uAmbient: { value: 0.011 },
     uEater: { value: new Vector4(0, 0, 3, 0) },
     uFlashPos: { value: new Vector3() },
     uFlashDir: { value: new Vector3(0, 0, -1) },
