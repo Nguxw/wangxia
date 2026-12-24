@@ -16,7 +16,12 @@ export interface Stroke {
   p: number;
   /** 沿墙、离地，交替排列（厘米） */
   pts: number[];
+  /** 联机时是几号画的；单人没有这一项 */
+  by?: number;
 }
+
+/** 联机时一次改动：起一笔、接一段、整笔送来、收回刚起的那一笔 */
+export type ChalkOp = ['b', number, number, number, number] | ['x', ...number[]] | ['s', number, number, ...number[]] | ['z'];
 
 export const CHALK = { reach: 2.3, minStep: 2, maxStrokes: 700, maxPoints: 9000 };
 
@@ -64,15 +69,20 @@ export class ChalkBook {
   strokes: Stroke[] = [];
   /** 每次变动加一，渲染层据此决定要不要重建 */
   version = 0;
+  /** 联机时把自己画的记下来发给别人；单人是空的 */
+  log: ChalkOp[] | null = null;
+  maxStrokes = CHALK.maxStrokes;
+  maxPoints = CHALK.maxPoints;
   private points = 0;
+  /** 每个人正在画的那一笔 */
+  private readonly open = new Map<number, Stroke>();
 
-  begin(hit: WallHit): Stroke {
+  begin(hit: WallHit, by?: number): Stroke {
     const alongX = hit.normal === 0 || hit.normal === 2;
     const s: Stroke = { n: hit.normal, p: cm(alongX ? hit.z : hit.x), pts: [cm(alongX ? hit.x : hit.z), cm(hit.y)] };
-    this.strokes.push(s);
-    this.points++;
-    this.trim();
-    this.version++;
+    if (by !== undefined) s.by = by;
+    this.add(s);
+    this.log?.push(['b', s.n, s.p, s.pts[0]!, s.pts[1]!]);
     return s;
   }
 
@@ -91,11 +101,12 @@ export class ChalkBook {
     this.points++;
     this.trim();
     this.version++;
+    this.log?.push(['x', u, v]);
     return true;
   }
 
-  /** 一下画好的箭头。toward：从墙的正面看朝左 -1、朝右 1 */
-  arrow(hit: WallHit, toward: -1 | 1, wobble: () => number): void {
+  /** 一下画好的箭头。toward：从墙的正面看朝左 -1、朝右 1。联机时尾巴上有几道就是几号画的 */
+  arrow(hit: WallHit, toward: -1 | 1, wobble: () => number, by?: number): void {
     const alongX = hit.normal === 0 || hit.normal === 2;
     const plane = cm(alongX ? hit.z : hit.x);
     const u = cm(alongX ? hit.x : hit.z);
@@ -103,17 +114,65 @@ export class ChalkBook {
     const right = rightSign(hit.normal) * toward;
     const j = () => Math.round((wobble() - 0.5) * 3);
     const line = (pts: [number, number][]) => {
-      this.strokes.push({ n: hit.normal, p: plane, pts: pts.flatMap(([a, b]) => [u + a * right + j(), v + b + j()]) });
-      this.points += pts.length;
+      const s: Stroke = { n: hit.normal, p: plane, pts: pts.flatMap(([a, b]) => [u + a * right + j(), v + b + j()]) };
+      if (by !== undefined) s.by = by;
+      this.add(s);
+      this.log?.push(['s', s.n, s.p, ...s.pts]);
     };
     line([[-17, 0], [-6, 1], [6, -1], [18, 0]]);
     line([[8, 9], [18, 0], [8, -10]]);
+    for (let i = 0; i < (by ?? 0); i++) line([[-15 + i * 6, 7], [-16 + i * 6, -7]]);
+  }
+
+  /** 收回刚起的那一笔（轻点一下时换成箭头） */
+  undo(s: Stroke): void {
+    const i = this.strokes.lastIndexOf(s);
+    if (i < 0) return;
+    this.strokes.splice(i, 1);
+    this.points -= s.pts.length / 2;
+    this.version++;
+    this.log?.push(['z']);
+  }
+
+  /** 别人画的，照着做一遍 */
+  apply(by: number, op: ChalkOp): void {
+    const dir = (n: unknown): n is Dir => n === 0 || n === 1 || n === 2 || n === 3;
+    const cur = this.open.get(by);
+    if (op[0] === 'z') {
+      if (cur) {
+        const { log } = this;
+        this.log = null;
+        this.undo(cur);
+        this.log = log;
+      }
+      this.open.delete(by);
+      return;
+    }
+    if (op.slice(1).some((v) => !Number.isFinite(v))) return;
+    if (op[0] === 'x') {
+      if (!cur || op.length % 2 !== 1) return;
+      cur.pts.push(...(op.slice(1) as number[]));
+      this.points += (op.length - 1) / 2;
+      this.trim();
+      this.version++;
+      return;
+    }
+    const [, n, p, ...pts] = op as ['s', number, number, ...number[]];
+    if (!dir(n) || pts.length < 2 || pts.length % 2) return;
+    const s: Stroke = { n, p, pts, by };
+    this.add(s);
+    if (op[0] === 'b') this.open.set(by, s);
+  }
+
+  private add(s: Stroke): void {
+    this.strokes.push(s);
+    this.points += s.pts.length / 2;
     this.trim();
     this.version++;
   }
 
   private trim(): void {
-    while (this.strokes.length > CHALK.maxStrokes || this.points > CHALK.maxPoints) {
+    while (this.strokes.length > this.maxStrokes || this.points > this.maxPoints) {
       const s = this.strokes.shift();
       if (!s) break;
       this.points -= s.pts.length / 2;
@@ -127,18 +186,21 @@ export class ChalkBook {
   }
 
   serialize(): string {
-    return this.strokes.map((s) => `${s.n},${s.p},${delta(s.pts).join(',')}`).join(';');
+    return this.strokes.map((s) => `${s.by ? `${s.by}:` : ''}${s.n},${s.p},${delta(s.pts).join(',')}`).join(';');
   }
 
   static parse(text: string): ChalkBook {
     const b = new ChalkBook();
     if (!text) return b;
     for (const part of text.split(';')) {
-      const v = part.split(',').map(Number);
+      const [head, tail] = part.split(':');
+      const v = (tail ?? head!).split(',').map(Number);
       if (v.length < 4 || v.length % 2 !== 0 || v.some((x) => !Number.isFinite(x))) continue;
       if (![0, 1, 2, 3].includes(v[0]!)) continue;
       const pts = undelta(v.slice(2));
-      b.strokes.push({ n: v[0] as Dir, p: v[1]!, pts });
+      const s: Stroke = { n: v[0] as Dir, p: v[1]!, pts };
+      if (tail !== undefined && Number.isInteger(Number(head))) s.by = Number(head);
+      b.strokes.push(s);
       b.points += pts.length / 2;
     }
     b.trim();

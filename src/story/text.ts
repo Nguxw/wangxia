@@ -56,6 +56,7 @@ export const SAY: Record<SayId, string> = {
   'lift.nopower': '按了没反应。门机没电。',
   'lift.back': '按了，门不关。这部梯不走了。',
   'lift.called': '有电了。等它开门。',
+  'lift.wait': '还有人没进来。',
   'breaker.nofuse': '烧了一支保险管，合不上闸。',
   'breaker.fused': '换上了。合闸就有电。',
   'breaker.on': '',

@@ -4,9 +4,11 @@
  */
 import { Rng } from '../core/rng';
 import { clamp, damp } from '../core/math';
-import { ChalkBook, raycastWalls, type Stroke, type WallHit, CHALK } from './chalk';
+import { ChalkBook, type WallHit } from './chalk';
 import { EATER, LampEater, type EaterEvent, type PlayerView } from './eater';
+import { CAB_PANEL, CAB_SHEET, CALL_BUTTON, findFocus, type Focus, type FocusId, type FocusWorld } from './focus';
 import { distanceField, findPath, passable } from './grid';
+import { ChalkHand } from './hand';
 import { Lamps } from './lamps';
 import type { LevelPlan } from './level';
 import { buildLevel1 } from './level1';
@@ -50,6 +52,7 @@ export type SayId =
   | 'lift.nopower'
   | 'lift.back'
   | 'lift.called'
+  | 'lift.wait'
   | 'breaker.nofuse'
   | 'breaker.fused'
   | 'breaker.on'
@@ -114,60 +117,89 @@ export const freshProgress = (): Progress => ({
   played: 0,
 });
 
-export type FocusId = 'panel' | 'sheet' | 'call' | 'breaker' | `note:${string}` | `item:${string}`;
-
-export interface Focus {
-  id: FocusId;
-  label: string;
-}
-
 export const LIGHT_SECONDS = 170;
 const BATTERY_REFILL = 0.6;
 
-export class Level1Sim {
+/** 进到这一层里的一个人 */
+export class Member {
+  readonly player = new Player();
+  readonly hand: ChalkHand;
+  flashlight = false;
+  focus: Focus | null = null;
+  lastInteract = 1;
+  lowWarned = false;
+  readonly view: PlayerView = { x: 0, z: 0, cell: 0, flashlight: false, running: false, moving: false, crouching: false };
+
+  constructor(
+    /** 几号，房主是 0 */
+    readonly slot: number,
+    /** 手电的电装在谁身上。单人时就是进度本身 */
+    readonly kit: { battery: number },
+    plan: LevelPlan,
+    wobble: () => number,
+    crew = false,
+  ) {
+    this.hand = new ChalkHand(plan, wobble, crew ? slot : undefined);
+  }
+}
+
+/** 同伴在画面和声音里的样子 */
+export interface Mate {
+  slot: number;
+  name: string;
+  x: number;
+  z: number;
+  yaw: number;
+  pitch: number;
+  /** 0..1 */
+  crouch: number;
+  /** 走过的路程，摆腿和脚步声用 */
+  stride: number;
+  speed: number;
+  running: boolean;
+  light: boolean;
+  /** 被抓了，还没在梯口醒来 */
+  down: boolean;
+  online: boolean;
+}
+
+export class Level1Sim implements FocusWorld {
   readonly plan: LevelPlan;
   readonly lamps: Lamps;
   readonly eater: LampEater;
-  readonly player = new Player();
+  /** 坐在这台机器前面的人 */
+  readonly me: Member;
   readonly collider: Collider;
   readonly arrival: Lift;
   readonly exit: Lift;
   readonly progress: Progress;
   chalk: ChalkBook;
   phase: Phase = 'intro';
-  flashlight = false;
-  focus: Focus | null = null;
   events: SimEvent[] = [];
   /** 当前阶段已过的时间 */
   t = 0;
   time = 0;
-  /** 粉笔落点，画的时候才有 */
-  chalkHit: WallHit | null = null;
   /** 离配电箱刚才那次合闸过了多久 */
   sincePower = Infinity;
 
-  private readonly rng: Rng;
-  private readonly distFromStart: Int16Array;
-  private readonly distToLobby: Int16Array;
-  private stroke: Stroke | null = null;
-  private chalkHeld = 0;
-  private lastInteract = 1;
-  private introStep = 0;
-  private quiet = 0;
-  private pressure = 0;
-  private callTimer = -1;
-  private chaseDelay = -1;
-  private stuck = 0;
+  protected readonly rng: Rng;
+  protected readonly distFromStart: Int16Array;
+  protected readonly distToLobby: Int16Array;
+  protected introStep = 0;
+  protected quiet = 0;
+  protected pressure = 0;
+  protected callTimer = -1;
+  protected chaseDelay = -1;
+  protected stuck = 0;
   /** 送电之后被抓过几次，越多越放水 */
   private lastRuns = 0;
-  private lowWarned = false;
-  private view: PlayerView = { x: 0, z: 0, cell: 0, flashlight: false, running: false, moving: false, crouching: false };
 
   constructor(seed: number, progress?: Progress, chalk?: ChalkBook) {
     this.plan = buildLevel1(seed);
     this.progress = progress ? { ...progress, notes: [...progress.notes], items: [...progress.items] } : freshProgress();
     this.chalk = chalk ?? new ChalkBook();
     this.rng = new Rng(seed, `run${this.progress.caught}`);
+    this.me = new Member(0, this.progress, this.plan, () => this.rng.next(), this.crewed);
     const g = this.plan.grid;
     this.lamps = new Lamps(this.plan);
     this.eater = new LampEater(this.plan, this.lamps, new Rng(seed, `eater${this.progress.caught}`));
@@ -200,16 +232,64 @@ export class Level1Sim {
     }
   }
 
-  private putInCab(): void {
-    const p = this.arrival.frame.world(0, 1.6);
-    this.player.x = p.x;
-    this.player.z = p.z;
-    this.player.vx = this.player.vz = 0;
-    this.player.yaw = this.arrival.frame.theta;
+  protected putInCab(m = this.me, lx = 0, lz = 1.6): void {
+    const p = this.arrival.frame.world(lx, lz);
+    m.player.x = p.x;
+    m.player.z = p.z;
+    m.player.vx = m.player.vz = 0;
+    m.player.yaw = this.arrival.frame.theta;
   }
 
+  // ———— 坐在这台机器前面的人看到的 ————
+
+  /** 联机的模拟会改成 true：粉笔要标是谁的 */
+  protected get crewed(): boolean {
+    return false;
+  }
+  get player(): Player {
+    return this.me.player;
+  }
+  get flashlight(): boolean {
+    return this.me.flashlight;
+  }
+  set flashlight(v: boolean) {
+    this.me.flashlight = v;
+  }
+  get focus(): Focus | null {
+    return this.me.focus;
+  }
+  get chalkHit(): WallHit | null {
+    return this.me.hand.hit;
+  }
+  /** 我这边在演哪一段：别人被抓不影响我 */
+  get scene(): Phase {
+    return this.phase;
+  }
+  get sceneT(): number {
+    return this.t;
+  }
+  get clock(): number {
+    return this.progress.clock;
+  }
+  /** 它是不是冲着我来的 */
+  get hunted(): boolean {
+    return true;
+  }
+  readonly mates: readonly Mate[] = [];
+
   get playerCell(): number {
-    return this.plan.grid.cellAt(this.player.x, this.player.z);
+    return this.cellOf(this.me);
+  }
+
+  protected cellOf(m: Member): number {
+    return this.plan.grid.cellAt(m.player.x, m.player.z);
+  }
+
+  get introPressed(): boolean {
+    return this.introStep !== 0;
+  }
+  get calling(): boolean {
+    return this.callTimer >= 0;
   }
 
   drain(): SimEvent[] {
@@ -218,18 +298,24 @@ export class Level1Sim {
     return e;
   }
 
-  private say(id: SayId): void {
-    this.events.push({ type: 'say', id });
+  /** 说给谁听的、谁干的；没写就是大家的事 */
+  protected emit(e: SimEvent, _m?: Member): void {
+    this.events.push(e);
+  }
+
+  protected say(id: SayId, m?: Member): void {
+    this.emit({ type: 'say', id }, m);
   }
 
   private readonly said = new Set<SayId>();
-  private sayOnce(id: SayId): void {
+  private sayOnce(id: SayId, m?: Member): void {
     if (this.said.has(id)) return;
     this.said.add(id);
-    this.say(id);
+    this.say(id, m);
   }
 
-  step(dt: number, input: SimInput): void {
+  /** 时间、灯、电梯：不管有几个人都一样 */
+  protected stepWorld(dt: number): void {
     this.t += dt;
     this.time += dt;
     this.progress.clock += dt;
@@ -237,30 +323,16 @@ export class Level1Sim {
     this.sincePower += dt;
     this.lamps.update(dt);
     this.stepLifts(dt);
+  }
 
+  step(dt: number, input: SimInput): void {
+    this.stepWorld(dt);
     if (this.phase === 'done') return;
     if (this.phase === 'blackout') {
       if (this.t > 4.6) this.wake();
       return;
     }
-
-    const stepped = this.player.update(dt, input, this.collider);
-    if (stepped)
-      this.events.push({
-        type: 'step',
-        running: this.player.running,
-        crouching: input.crouch,
-        surface: this.plan.zone[this.playerCell] === 3 ? 'metal' : 'carpet',
-      });
-    this.stepFlashlight(dt, input);
-    this.focus = this.findFocus(input);
-    this.lastInteract += dt;
-    if (input.interact && this.focus && this.lastInteract > 0.35) {
-      this.lastInteract = 0;
-      this.use(this.focus.id);
-    }
-    this.stepChalk(dt, input);
-
+    this.stepPerson(this.me, dt, input);
     if (this.phase === 'intro') this.stepIntro();
     else if (this.phase === 'leaving') this.stepLeaving(dt);
     else {
@@ -269,213 +341,146 @@ export class Level1Sim {
     }
   }
 
-  // ———— 手电 ————
+  // ———— 一个人的事：走、手电、粉笔、互动 ————
 
-  private stepFlashlight(dt: number, input: SimInput): void {
-    const pr = this.progress;
-    if (input.toggleLight) {
-      if (!this.flashlight && pr.battery <= 0) this.say('battery.dead');
-      else {
-        this.flashlight = !this.flashlight;
-        this.events.push({ type: 'light', on: this.flashlight });
-      }
+  protected stepPerson(m: Member, dt: number, input: SimInput): void {
+    const stepped = m.player.update(dt, input, this.collider);
+    if (stepped)
+      this.emit(
+        {
+          type: 'step',
+          running: m.player.running,
+          crouching: input.crouch,
+          surface: this.plan.zone[this.cellOf(m)] === 3 ? 'metal' : 'carpet',
+        },
+        m,
+      );
+    this.stepFlashlight(m, dt, input.toggleLight);
+    m.focus = findFocus(this, m.player, input.yaw, input.pitch);
+    m.lastInteract += dt;
+    if (input.interact && m.focus && m.lastInteract > 0.35) {
+      m.lastInteract = 0;
+      this.use(m.focus.id, m);
     }
-    if (!this.flashlight) return;
-    pr.battery = Math.max(0, pr.battery - dt / LIGHT_SECONDS);
-    if (pr.battery < 0.18 && !this.lowWarned) {
-      this.lowWarned = true;
-      this.say('battery.low');
-    }
-    if (pr.battery === 0) {
-      this.flashlight = false;
-      this.events.push({ type: 'light', on: false });
-      this.say('battery.dead');
-    }
+    const drew = m.hand.step(dt, this.chalk, m.player, input.yaw, input.pitch, input.chalk && this.phase !== 'leaving');
+    if (drew) this.emit({ type: 'chalk', tap: drew === 'tap' }, m);
   }
 
-  // ———— 粉笔 ————
-
-  private stepChalk(dt: number, input: SimInput): void {
-    if (!input.chalk || this.phase === 'leaving') {
-      // 轻点一下：画个箭头
-      if (this.stroke && this.chalkHeld < 0.2 && this.stroke.pts.length <= 6 && this.chalkHit) {
-        this.chalk.strokes.pop();
-        this.chalk.arrow(this.chalkHit, this.arrowSide(this.chalkHit, input.yaw), () => this.rng.next());
-        this.events.push({ type: 'chalk', tap: true });
+  protected stepFlashlight(m: Member, dt: number, toggle: boolean): void {
+    const { kit } = m;
+    if (toggle) {
+      if (!m.flashlight && kit.battery <= 0) this.say('battery.dead', m);
+      else {
+        m.flashlight = !m.flashlight;
+        this.emit({ type: 'light', on: m.flashlight }, m);
       }
-      this.stroke = null;
-      this.chalkHeld = 0;
-      this.chalkHit = null;
-      return;
     }
-    this.chalkHeld += dt;
-    const hit = this.aimWall(input.yaw, input.pitch);
-    if (!hit) {
-      this.stroke = null;
-      this.chalkHit = null;
-      return;
+    if (!m.flashlight) return;
+    kit.battery = Math.max(0, kit.battery - dt / LIGHT_SECONDS);
+    if (kit.battery < 0.18 && !m.lowWarned) {
+      m.lowWarned = true;
+      this.say('battery.low', m);
     }
-    this.chalkHit = hit;
-    if (!this.stroke) this.stroke = this.chalk.begin(hit);
-    else {
-      const before = this.chalk.version;
-      if (!this.chalk.extend(this.stroke, hit)) this.stroke = this.chalk.begin(hit);
-      if (this.chalk.version !== before) this.events.push({ type: 'chalk', tap: false });
+    if (kit.battery === 0) {
+      m.flashlight = false;
+      this.emit({ type: 'light', on: false }, m);
+      this.say('battery.dead', m);
     }
   }
 
   aimWall(yaw: number, pitch: number): WallHit | null {
-    const cp = Math.cos(pitch);
-    return raycastWalls(this.plan.solids, this.player.x, this.player.eye, this.player.z, -Math.sin(yaw) * cp, Math.sin(pitch), -Math.cos(yaw) * cp, CHALK.reach);
+    return this.me.hand.aim(this.me.player, yaw, pitch);
   }
 
-  /** 箭头朝人正在走的那一侧；正对着墙时朝右 */
-  private arrowSide(hit: WallHit, yaw: number): -1 | 1 {
-    const fx = -Math.sin(yaw);
-    const fz = -Math.cos(yaw);
-    // 面朝墙时右手边的方向
-    const rx = hit.normal === 0 ? -1 : hit.normal === 2 ? 1 : 0;
-    const rz = hit.normal === 1 ? -1 : hit.normal === 3 ? 1 : 0;
-    const d = fx * rx + fz * rz + (this.player.vx * rx + this.player.vz * rz) * 0.15;
-    return d >= -0.08 ? 1 : -1;
+  /** 人到齐了没有。单人永远是齐的 */
+  protected allAboard(): boolean {
+    return true;
   }
 
-  // ———— 互动 ————
-
-  private findFocus(input: SimInput): Focus | null {
-    const p = this.player;
-    const cp = Math.cos(input.pitch);
-    const dx = -Math.sin(input.yaw) * cp;
-    const dy = Math.sin(input.pitch);
-    const dz = -Math.cos(input.yaw) * cp;
-    let best: Focus | null = null;
-    let score = 0;
-    const consider = (id: FocusId, label: string, x: number, y: number, z: number, reach: number, minDot: number) => {
-      const vx = x - p.x;
-      const vy = y - p.eye;
-      const vz = z - p.z;
-      const flat = Math.hypot(vx, vz);
-      if (flat > reach) return;
-      const d = Math.hypot(vx, vy, vz) || 1;
-      const dot = (vx * dx + vy * dy + vz * dz) / d;
-      if (dot < minDot) return;
-      const s = dot + (1 - flat / reach) * 0.2;
-      if (s > score) {
-        score = s;
-        best = { id, label };
-      }
-    };
+  protected use(id: FocusId, m = this.me): void {
     const pr = this.progress;
-    if (this.phase === 'intro') {
-      const b = this.arrival.frame.world(CAB_PANEL.x, CAB_PANEL.z);
-      consider('panel', this.introStep === 0 ? '按「1」' : '按按钮', b.x, CAB_PANEL.y, b.z, 1.7, 0.72);
-      this.considerSheet(consider);
-      return best;
-    }
-    if (this.phase !== 'play') return null;
-    if (this.arrival.inside(p.x, p.z)) {
-      const b = this.arrival.frame.world(CAB_PANEL.x, CAB_PANEL.z);
-      consider('panel', '按「▼」', b.x, CAB_PANEL.y, b.z, 1.6, 0.72);
-      this.considerSheet(consider);
-    }
-    if (this.exit.inside(p.x, p.z)) {
-      const b = this.exit.frame.world(CAB_PANEL.x, CAB_PANEL.z);
-      consider('panel', '按「▼」', b.x, CAB_PANEL.y, b.z, 1.9, 0.45);
-    } else if (this.exit.doorTarget === 0 && this.callTimer < 0) {
-      const b = this.exit.frame.world(CALL_BUTTON.x, CALL_BUTTON.z);
-      consider('call', '按电梯', b.x, CALL_BUTTON.y, b.z, 1.9, 0.6);
-    }
-    const box = this.plan.props.find((q) => q.kind === 'breaker')!;
-    if (!pr.power) consider('breaker', !pr.fuse ? '打开配电箱' : pr.fuseIn ? '合闸' : '换上保险管', box.x, box.y, box.z, 1.9, 0.6);
-    for (const n of this.plan.notes) consider(`note:${n.id}`, pr.notes.includes(n.id) ? '再看一眼' : '看字条', n.x, n.y, n.z, 1.9, pr.notes.includes(n.id) ? 0.86 : 0.7);
-    for (const it of this.plan.items)
-      if (!pr.items.includes(it.id)) consider(`item:${it.id}`, it.kind === 'fuse' ? '拿保险管' : '捡电池', it.x, it.y, it.z, 1.8, 0.62);
-    return best;
-  }
-
-  private considerSheet(consider: (id: FocusId, label: string, x: number, y: number, z: number, reach: number, minDot: number) => void): void {
-    const b = this.arrival.frame.world(CAB_SHEET.x, CAB_SHEET.z);
-    consider('sheet', '看维保单', b.x, CAB_SHEET.y, b.z, 1.7, 0.8);
-  }
-
-  private use(id: FocusId): void {
-    const pr = this.progress;
+    const p = m.player;
     if (id === 'sheet') {
-      this.events.push({ type: 'sheet' });
+      this.emit({ type: 'sheet' }, m);
       return;
     }
     if (id === 'panel') {
       if (this.phase === 'intro') {
-        this.events.push({ type: 'button', where: 'cab', ok: this.introStep === 0 });
+        this.emit({ type: 'button', where: 'cab', ok: this.introStep === 0 }, m);
         if (this.introStep === 0) {
           this.introStep = 1;
           this.t = 0;
           this.arrival.lit = '1';
-          this.say('intro.pressed');
-        } else if (this.t > 8.5) this.sayOnce(this.t > 14 ? 'intro.only' : 'intro.dead');
+          this.say('intro.pressed', m);
+        } else if (this.t > 8.5) this.sayOnce(this.t > 14 ? 'intro.only' : 'intro.dead', m);
         return;
       }
-      if (this.exit.inside(this.player.x, this.player.z)) {
-        this.events.push({ type: 'button', where: 'cab', ok: true });
+      if (this.exit.inside(p.x, p.z)) {
+        if (!this.allAboard()) {
+          this.emit({ type: 'button', where: 'cab', ok: false }, m);
+          this.say('lift.wait', m);
+          return;
+        }
+        this.emit({ type: 'button', where: 'cab', ok: true }, m);
         this.exit.lit = 'down';
         this.exit.doorTarget = 0;
         this.exit.doorSpeed = 0.62;
-        this.events.push({ type: 'door', lift: 'exit', open: false });
+        this.emit({ type: 'door', lift: 'exit', open: false });
         this.phase = 'leaving';
         this.t = 0;
-        this.focus = null;
+        m.focus = null;
       } else {
-        this.events.push({ type: 'button', where: 'cab', ok: false });
-        this.say('lift.back');
+        this.emit({ type: 'button', where: 'cab', ok: false }, m);
+        this.say('lift.back', m);
       }
     } else if (id === 'call') {
-      this.events.push({ type: 'button', where: 'call', ok: pr.power });
+      this.emit({ type: 'button', where: 'call', ok: pr.power }, m);
       if (!pr.power) {
         pr.metLift = true;
-        this.say('lift.nopower');
-        this.events.push({ type: 'checkpoint' });
+        this.say('lift.nopower', m);
+        this.emit({ type: 'checkpoint' });
       } else {
         this.callTimer = 2.3;
         this.exit.motion = 0.5;
-        this.say('lift.called');
-        this.events.push({ type: 'liftStart', lift: 'exit' });
+        this.say('lift.called', m);
+        this.emit({ type: 'liftStart', lift: 'exit' });
       }
     } else if (id === 'breaker') {
-      if (!pr.fuse) this.say('breaker.nofuse');
+      if (!pr.fuse) this.say('breaker.nofuse', m);
       else if (!pr.fuseIn) {
         pr.fuseIn = true;
-        this.events.push({ type: 'fuseIn' });
-        this.say('breaker.fused');
-        this.events.push({ type: 'checkpoint' });
+        this.emit({ type: 'fuseIn' }, m);
+        this.say('breaker.fused', m);
+        this.emit({ type: 'checkpoint' });
       } else this.powerOn();
     } else if (id.startsWith('note:')) {
       const n = id.slice(5);
       const first = !pr.notes.includes(n);
       if (first) pr.notes.push(n);
-      this.events.push({ type: 'note', id: n, first });
-      if (first) this.events.push({ type: 'checkpoint' });
+      this.emit({ type: 'note', id: n, first }, m);
+      if (first) this.emit({ type: 'checkpoint' });
     } else if (id.startsWith('item:')) {
       const it = this.plan.items.find((q) => q.id === id.slice(5))!;
       pr.items.push(it.id);
-      this.events.push({ type: 'pickup', kind: it.kind });
+      this.emit({ type: 'pickup', kind: it.kind }, m);
       if (it.kind === 'fuse') {
         pr.fuse = true;
-        this.say('fuse.got');
+        this.say('fuse.got', m);
       } else {
-        pr.battery = Math.min(1, pr.battery + BATTERY_REFILL);
-        this.lowWarned = false;
-        this.say('battery.got');
+        m.kit.battery = Math.min(1, m.kit.battery + BATTERY_REFILL);
+        m.lowWarned = false;
+        this.say('battery.got', m);
       }
-      this.events.push({ type: 'checkpoint' });
+      this.emit({ type: 'checkpoint' });
     }
   }
 
-  private powerOn(): void {
+  protected powerOn(): void {
     const box = this.plan.props.find((q) => q.kind === 'breaker')!;
     this.progress.power = true;
     this.sincePower = 0;
     const lamps = this.lamps.powerOn(box.x, box.z, 15);
-    this.events.push({ type: 'power', lamps });
+    this.emit({ type: 'power', lamps });
     this.say('breaker.on');
     this.exit.lamp = 1;
     this.exit.arrow = true;
@@ -507,7 +512,7 @@ export class Level1Sim {
     }
   }
 
-  private stepIntro(): void {
+  protected stepIntro(): void {
     const l = this.arrival;
     const e = this.events;
     if (this.introStep === 0) return;
@@ -587,7 +592,7 @@ export class Level1Sim {
     this.events.push({ type: 'checkpoint' });
   }
 
-  private stepLeaving(dt: number): void {
+  protected stepLeaving(dt: number): void {
     const l = this.exit;
     // 门关上之前灯一盏一盏灭到门口
     if (this.eater.present) {
@@ -619,7 +624,7 @@ export class Level1Sim {
 
   // ———— 导演 ————
 
-  private stepDirector(dt: number): void {
+  protected stepDirector(dt: number): void {
     const pr = this.progress;
     const e = this.eater;
     const cell = this.playerCell;
@@ -702,9 +707,9 @@ export class Level1Sim {
     }
   }
 
-  private omenPath(from: number): number[] {
+  protected omenPath(from: number, p = this.player): number[] {
     const g = this.plan.grid;
-    const { yaw } = this.player;
+    const { yaw } = p;
     const fx = -Math.sin(yaw);
     const fz = -Math.cos(yaw);
     let best: number[] = [];
@@ -714,12 +719,12 @@ export class Level1Sim {
     for (let y = Math.max(0, y0 - 8); y <= Math.min(g.h - 1, y0 + 8); y++)
       for (let x = Math.max(0, x0 - 8); x <= Math.min(g.w - 1, x0 + 8); x++) {
         const c = g.idx(x, y);
-        const dx = g.centerX(c) - this.player.x;
-        const dz = g.centerZ(c) - this.player.z;
+        const dx = g.centerX(c) - p.x;
+        const dz = g.centerZ(c) - p.z;
         const d = Math.hypot(dx, dz);
         if (d < 12 || d > 25 || !this.lamps.lit(c)) continue;
         const dot = (dx * fx + dz * fz) / d;
-        if (dot < 0.82 || !this.plan.occ.clear(this.player.x, this.player.z, g.centerX(c), g.centerZ(c))) continue;
+        if (dot < 0.82 || !this.plan.occ.clear(p.x, p.z, g.centerX(c), g.centerZ(c))) continue;
         // 从那儿往远处或侧面走四五格，至少前两格看得见
         for (let dir = 0; dir < 4; dir++) {
           const path = [c];
@@ -734,9 +739,9 @@ export class Level1Sim {
           }
           if (path.length < 4) continue;
           const last = path[path.length - 1]!;
-          if (Math.hypot(g.centerX(last) - this.player.x, g.centerZ(last) - this.player.z) < 11) continue;
+          if (Math.hypot(g.centerX(last) - p.x, g.centerZ(last) - p.z) < 11) continue;
           let seen = 0;
-          for (const k of path) if (this.plan.occ.clear(this.player.x, this.player.z, g.centerX(k), g.centerZ(k))) seen++;
+          for (const k of path) if (this.plan.occ.clear(p.x, p.z, g.centerX(k), g.centerZ(k))) seen++;
           const s = dot + seen * 0.25;
           if (seen >= 2 && s > score) {
             score = s;
@@ -747,22 +752,27 @@ export class Level1Sim {
     return best;
   }
 
+  /** 有没有人能一眼看到那儿 */
+  protected inSight(x: number, z: number): boolean {
+    return this.plan.occ.clear(this.player.x, this.player.z, x, z);
+  }
+
   /** 离玩家若干格、看不见的亮格子 */
-  private wanderSpot(from: number, min: number, max: number): number {
+  protected wanderSpot(from: number, min: number, max: number): number {
     const g = this.plan.grid;
     const f = distanceField(g, from);
     const list: number[] = [];
     for (let i = 0; i < f.length; i++) {
       if (f[i]! < min || f[i]! > max || !this.lamps.lit(i)) continue;
       if (this.distFromStart[i]! < 4) continue; // 来时的梯口附近留给玩家喘口气
-      if (!this.eater.present && this.plan.occ.clear(this.player.x, this.player.z, g.centerX(i), g.centerZ(i))) continue;
+      if (!this.eater.present && this.inSight(g.centerX(i), g.centerZ(i))) continue;
       list.push(i);
     }
     return list.length ? this.rng.pick(list) : -1;
   }
 
   /** 送电后它从哪儿来：永远在你身后，不会堵在去电梯的路上 */
-  private chaseSpawn(from: number): number {
+  protected chaseSpawn(from: number): number {
     const g = this.plan.grid;
     const f = distanceField(g, from);
     const mine = this.distToLobby[from]!;
@@ -773,7 +783,7 @@ export class Level1Sim {
       if (f[i]! < 7 || f[i]! > 11 || onWay.has(i) || !this.lamps.lit(i)) continue;
       const behind = this.distToLobby[i]! - mine;
       if (behind < 1) continue;
-      const seen = this.plan.occ.clear(this.player.x, this.player.z, g.centerX(i), g.centerZ(i)) ? 3 : 0;
+      const seen = this.inSight(g.centerX(i), g.centerZ(i)) ? 3 : 0;
       const s = behind * 1.2 - Math.abs(f[i]! - 8) - seen + this.rng.next() * 1.5;
       if (s > score) {
         score = s;
@@ -795,26 +805,30 @@ export class Level1Sim {
 
   // ———— 实体 ————
 
-  private stepEater(dt: number, input: SimInput): void {
-    const p = this.player;
-    const v = this.view;
+  /** 它眼里的这个人 */
+  protected look(m: Member, crouch: boolean): PlayerView {
+    const p = m.player;
+    const v = m.view;
     v.x = p.x;
     v.z = p.z;
-    v.cell = this.playerCell;
-    v.flashlight = this.flashlight;
+    v.cell = this.cellOf(m);
+    v.flashlight = m.flashlight;
     v.running = p.running;
     v.moving = p.speed > 0.4;
-    v.crouching = input.crouch;
-    this.eater.update(dt, v);
+    v.crouching = crouch;
+    return v;
+  }
+
+  private stepEater(dt: number, input: SimInput): void {
+    this.eater.update(dt, this.look(this.me, input.crouch));
     for (const ev of this.eater.events) {
       if (ev.type === 'eaterState' && ev.to === 'chase' && ev.from !== 'loiter') this.progress.chases++;
       this.events.push(ev);
       if (ev.type === 'caught') {
         this.phase = 'blackout';
         this.t = 0;
-        this.focus = null;
-        this.stroke = null;
-        this.chalkHit = null;
+        this.me.focus = null;
+        this.me.hand.drop();
       }
     }
     this.eater.events.length = 0;
@@ -827,7 +841,7 @@ export class Level1Sim {
     if (pr.power) this.lastRuns++;
     pr.clock += 17 * 60 + Math.floor(this.rng.next() * 26 * 60);
     pr.battery = Math.max(pr.battery, 0.45);
-    this.lowWarned = false;
+    this.me.lowWarned = false;
     this.flashlight = false;
     this.lamps.restore();
     this.eater.remove();
@@ -859,11 +873,5 @@ export class Level1Sim {
   }
 }
 
-/** 轿厢按钮面板的局部坐标（和模型一致） */
-export const CAB_PANEL = { x: 0.86, y: 1.18, z: 0.62 };
-/** 来时那部轿厢里，贴在侧壁上的维保单 */
-export const CAB_SHEET = { x: 0.86, y: 1.42, z: 1.32 };
-/** 梯厅呼梯按钮的局部坐标 */
-export const CALL_BUTTON = { x: -0.9, y: 1.15, z: -0.1 };
-
-export { EATER, PLAYER };
+export { CAB_PANEL, CAB_SHEET, CALL_BUTTON, EATER, PLAYER };
+export type { Focus, FocusId };

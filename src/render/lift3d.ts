@@ -1,7 +1,7 @@
 /** 电梯轿厢和梯门的模型。局部坐标和 sim/lift.ts 一致：原点在门洞中央，+z 朝轿厢里。 */
 import { Group, Mesh, RawShaderMaterial, Vector3, Vector4, GLSL3, type BufferGeometry } from 'three';
 import { CAB, type Lift } from '../sim/lift';
-import { CAB_PANEL } from '../sim/sim';
+import { CAB_PANEL } from '../sim/focus';
 import { Board, HEI, SONG, drawLed, drawPanel, paper } from './canvas';
 import { keepMask, propMaterial, type Uniforms } from './materials';
 import { PropMesher, type Look } from './mesher';
