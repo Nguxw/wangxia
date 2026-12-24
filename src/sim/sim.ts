@@ -158,6 +158,8 @@ export class Level1Sim {
   private callTimer = -1;
   private chaseDelay = -1;
   private stuck = 0;
+  /** 送电之后被抓过几次，越多越放水 */
+  private lastRuns = 0;
   private lowWarned = false;
   private view: PlayerView = { x: 0, z: 0, cell: 0, flashlight: false, running: false, moving: false, crouching: false };
 
@@ -635,6 +637,15 @@ export class Level1Sim {
       return;
     }
 
+    // 送电后被抓过一次、或者读档回来：最后这段路它还是会追
+    if (pr.power && !e.relentless && this.t > 6 && this.distToLobby[cell]! <= Math.max(8, 16 - 3 * this.lastRuns) && this.distToLobby[cell]! >= 6 && this.lamps.lit(cell)) {
+      const from = this.chaseSpawn(cell);
+      e.relentless = true;
+      e.place(from, 'wander', 0.9);
+      e.startChase(cell, 1.7);
+      return;
+    }
+
     if (e.relentless && this.lamps.lit(cell) && this.plan.zone[cell] !== 3) {
       // 被坏灯隔住了：别让最后这段路白跑，从你身后另一处亮着的地方接着来
       this.stuck = e.state === 'chase' ? 0 : this.stuck + dt;
@@ -673,10 +684,19 @@ export class Level1Sim {
       return;
     }
     const engaged = e.state === 'chase' || e.state === 'loiter' || e.state === 'search';
-    this.pressure = engaged ? 0 : this.pressure + dt;
+    this.pressure = engaged ? -(18 + 12 * Math.min(4, pr.caught)) : this.pressure + dt;
+    // 它走得比人慢，落得太远就等于没有它：换到附近看不见的地方重新来
+    if (!engaged && this.pressure > (pr.chases === 0 ? 14 : 50 + 25 * pr.caught) && this.plan.zone[cell] === 0 && Math.hypot(e.x - this.player.x, e.z - this.player.z) > 30 && !this.plan.occ.clear(this.player.x, this.player.z, e.x, e.z)) {
+      const spot = this.wanderSpot(cell, 7, 11);
+      if (spot >= 0) {
+        e.place(spot, 'wander', 1.5);
+        this.pressure = 0;
+        return;
+      }
+    }
     if (e.wantsGoal) {
       // 越久没碰面，越往你身边凑
-      const near = clamp(7 - Math.floor(this.pressure / 14), 2, 7);
+      const near = clamp(7 - Math.floor(this.pressure / 14), 2, 11);
       const goal = this.wanderSpot(cell, near, near + 4);
       if (goal >= 0) e.suggest(goal);
     }
@@ -804,6 +824,7 @@ export class Level1Sim {
   private wake(): void {
     const pr = this.progress;
     pr.caught++;
+    if (pr.power) this.lastRuns++;
     pr.clock += 17 * 60 + Math.floor(this.rng.next() * 26 * 60);
     pr.battery = Math.max(pr.battery, 0.45);
     this.lowWarned = false;
@@ -812,8 +833,8 @@ export class Level1Sim {
     this.eater.remove();
     this.eater.relentless = false;
     this.eater.events.length = 0;
-    this.eater.mercy = Math.min(4, pr.caught);
-    this.quiet = 14 + 5 * this.eater.mercy;
+    this.eater.mercy = Math.min(4, pr.caught) + Math.min(3, this.lastRuns);
+    this.quiet = 14 + 5 * Math.min(4, pr.caught);
     this.pressure = 0;
     this.callTimer = -1;
     if (this.exit.doorTarget === 1 || this.exit.motion > 0) {

@@ -147,4 +147,37 @@ describe('灭灯的', () => {
   it('送电之前黑区里没有一盏灯是它能走的', () => {
     for (let i = 0; i < plan.zone.length; i++) if (plan.zone[i] === 1) expect(eater.canEnter(i, view(plan.key.lobby))).toBe(false);
   });
+
+  it('够不着就放弃，走的时候绕开你，不会顺路撞上', () => {
+    // 找一盏坏灯：人蹲在底下，它从旁边过来
+    const g = plan.grid;
+    const field = distanceField(g, plan.key.arrivalLobby);
+    let tried = 0;
+    for (const l of plan.lamps) {
+      if (tried >= 6 || l.status !== 'dead' || field[l.cell]! < 4) continue;
+      // 它得有退路：从那一格往外，绕开人还能走出去十几格
+      const far = (c: number) => Math.hypot(g.centerX(c) - g.centerX(l.cell), g.centerZ(c) - g.centerZ(l.cell)) >= 3.4;
+      const near = g.neighbors(l.cell).find((c) => lamps.lit(c) && distanceField(g, c, (k) => lamps.lit(k) && far(k)).some((d) => d > 12));
+      if (near === undefined) continue;
+      tried++;
+      lamps.restore();
+      const e = new LampEater(plan, lamps, new Rng(l.cell, 'leave'));
+      eater = e;
+      e.place(near, 'wander', 0.5);
+      e.startChase(l.cell, 0.5);
+      let gaveUp = -1;
+      let t = 0;
+      run(18, view(l.cell, { crouching: true }), () => {
+        t += DT;
+        for (const ev of e.events) {
+          expect(ev.type).not.toBe('caught');
+          if (ev.type === 'eaterState' && ev.to === 'wander') gaveUp = t;
+        }
+        e.events.length = 0;
+      });
+      expect(gaveUp).toBeGreaterThan(3);
+      expect(Math.hypot(e.x - g.centerX(l.cell), e.z - g.centerZ(l.cell))).toBeGreaterThan(3);
+    }
+    expect(tried).toBeGreaterThan(2);
+  });
 });

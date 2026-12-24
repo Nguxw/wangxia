@@ -105,7 +105,7 @@ export const UI = {
   headphones: '戴耳机。画面有闪烁，可以在设置里减弱。',
   rotate: '把手机横过来更好玩',
   loading: '正在接通电源',
-  clickBack: '点一下画面继续',
+  drag: '按住左键拖动来看，右键是粉笔',
   again: '再玩一遍第一层',
   noWebgl: '这个浏览器打不开 3D 画面（需要 WebGL2）。换一个新一点的浏览器试试。',
   skip: '按住跳过',

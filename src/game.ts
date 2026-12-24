@@ -7,7 +7,7 @@ import { SaveSlot, type SaveData, type Settings } from './save/save';
 import { ChalkBook } from './sim/chalk';
 import { CELL } from './sim/grid';
 import { Level1Sim, type SimEvent } from './sim/sim';
-import { HINTS, SAY, WOKE_AGAIN } from './story/text';
+import { HINTS, SAY, UI, WOKE_AGAIN } from './story/text';
 import { Ui, type HintId, type TitleMode } from './ui/ui';
 
 const STEP = 1 / 60;
@@ -43,6 +43,7 @@ export class Game {
   private titleTime = 0;
   private titleNext = 9;
   private readFromPause = false;
+  private readSince = 0;
   private sinceSave = 0;
   private skipHeld = false;
   private skipAmt = 0;
@@ -51,6 +52,7 @@ export class Game {
   private played = { moved: 0, ran: false, chalked: false, lit: false, looked: false };
   private chaseFor = 0;
   private stale = false;
+  private toldDrag = false;
   private grab = { from: 0, to: 0, pitch: 0 };
 
   constructor(readonly host: HTMLElement) {
@@ -248,7 +250,7 @@ export class Game {
     this.fadeRate = 0.75;
     this.syncPrev();
     this.store();
-    if (!this.input.touch && !this.input.isLocked && document.hasFocus()) void this.input.lock();
+    if (!this.input.touch && !this.input.isLocked && document.hasFocus()) void this.grabMouse();
   }
 
   // ———— 暂停、字条 ————
@@ -298,7 +300,17 @@ export class Game {
     this.canvas.focus({ preventScroll: true });
     this.mode = 'play';
     this.last = 0;
-    if (!this.input.touch) await this.input.lock();
+    await this.grabMouse();
+  }
+
+  /** 锁鼠标；外层页面不让锁，就告诉玩家改用拖动 */
+  private async grabMouse(): Promise<void> {
+    if (this.input.touch) return;
+    const ok = await this.input.lock();
+    if (!ok && this.input.dragLook && !this.toldDrag) {
+      this.toldDrag = true;
+      this.ui.hint(UI.drag, 7);
+    }
   }
 
   private papers(): void {
@@ -308,6 +320,7 @@ export class Game {
 
   private read(pages: string[], at = 0): void {
     this.readFromPause = this.mode === 'paused';
+    this.readSince = performance.now() + 60;
     if (!this.readFromPause) {
       this.mode = 'reading';
       this.input.active = false;
@@ -332,7 +345,8 @@ export class Game {
 
   /** 看字条时的键：E 收起，左右翻 */
   private readonly readKeys = (e: KeyboardEvent): void => {
-    if (!this.ui.isOpen('reader') || e.repeat) return;
+    // 打开它的那一下按键也会走到这里，不能当成关
+    if (!this.ui.isOpen('reader') || e.repeat || e.timeStamp <= this.readSince) return;
     if (e.code === 'KeyE' || e.code === 'Tab' || e.code === 'Space') {
       e.preventDefault();
       // 等这一下按键走完再收，免得同一下又去点了一次互动
@@ -577,9 +591,11 @@ export class Game {
         this.glitch = 0.7;
         this.buzz(160);
         ui.clearText();
+        ui.hudOn(false);
         this.face();
         break;
       case 'wake':
+        ui.hudOn(true);
         this.fade = 1;
         this.fadeTo = 0;
         this.fadeRate = 0.5;

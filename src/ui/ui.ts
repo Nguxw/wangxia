@@ -185,7 +185,7 @@ export class Ui {
   }
 
   private item(label: string, on: () => void, cls = ''): HTMLButtonElement {
-    return btn(
+    const b = btn(
       label,
       () => {
         this.hooks.click();
@@ -193,6 +193,11 @@ export class Ui {
       },
       cls,
     );
+    // 鼠标移到哪儿，键盘的焦点就跟到哪儿，不会同时亮两个
+    b.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse') b.focus({ preventScroll: true });
+    });
+    return b;
   }
 
   // ———— 标题 ————

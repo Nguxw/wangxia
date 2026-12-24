@@ -132,7 +132,13 @@ export class LampEater {
 
   canEnter(cell: number, p: PlayerView): boolean {
     if (this.plan.zone[cell] === 3) return false;
+    // 已经放弃了，走的时候绕开你，不会顺路撞上
+    if (this.leaving && Math.hypot(this.plan.grid.centerX(cell) - p.x, this.plan.grid.centerZ(cell) - p.z) < 3.4) return false;
     return this.lamps.lit(cell) || (p.flashlight && cell === p.cell);
+  }
+
+  private get leaving(): boolean {
+    return this.state === 'wander' && this.calm > 0;
   }
 
   /** 玩家此刻是不是“亮着的” */
@@ -159,7 +165,7 @@ export class LampEater {
     if (this.state !== 'omen') {
       this.perceive(dt, p);
       const d = Math.hypot(p.x - this.x, p.z - this.z);
-      if (d < EATER.catchDistance) {
+      if (d < (this.leaving ? 0.6 : EATER.catchDistance)) {
         this.events.push({ type: 'caught' });
         return;
       }
@@ -357,8 +363,8 @@ export class LampEater {
       case 'search':
         return 1.25;
       default:
-        // 送电之后它退开的那几步也快
-        return this.relentless ? 1 : 2.3;
+        // 放弃之后走得利索，人从黑处出来不会迎面又撞上
+        return this.relentless ? 1 : this.calm > 0 ? 1.15 : 2.3;
     }
   }
 }
