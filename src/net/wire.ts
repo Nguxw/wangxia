@@ -46,8 +46,8 @@ export interface Full {
 }
 
 export type ToGuest =
-  | { k: 'in'; slot: number; faces: Face[]; playing: boolean; seed: number }
-  | { k: 'no'; why: 'full' | 'version' | 'over' }
+  | { k: 'in'; slot: number; code: string; faces: Face[]; playing: boolean; seed: number }
+  | { k: 'no'; why: 'full' | 'version' | 'moved' }
   | { k: 'faces'; faces: Face[] }
   | { k: 'start'; seed: number }
   | { k: 'full'; full: Full }

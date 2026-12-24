@@ -7,9 +7,13 @@ import type { TextureSet } from './textures';
 
 export type Uniforms = Record<string, IUniform>;
 
+/** 联机才编译同伴那部分；单人的着色器一个字都不变 */
+export const crewDefines = (u: Uniforms): Record<string, number> => (u.uMateN ? { CREW: 1, ...(u.uShadows ? { SHADOWS: 1 } : {}) } : {});
+
 /** 所有材质共享同一批 uniform 对象，每帧只改一处 */
-export function sharedUniforms(grid: LightGrid, tex: TextureSet): Uniforms {
+export function sharedUniforms(grid: LightGrid, tex: TextureSet, crew: Uniforms = {}): Uniforms {
   return {
+    ...crew,
     uDirect: { value: grid.direct.texture },
     uBounce: { value: grid.bounce },
     uFlow: { value: grid.flow },
@@ -41,6 +45,7 @@ function make(frag: string, shared: Uniforms, own: Uniforms, extra: Partial<{ ve
     vertexShader: extra.vert ?? VERT,
     fragmentShader: `${HEAD}${NOISE}${LIGHT}\n${frag}`,
     uniforms: { ...shared, ...own },
+    defines: crewDefines(shared),
     transparent: extra.transparent ?? false,
     depthWrite: !(extra.transparent ?? false),
   });

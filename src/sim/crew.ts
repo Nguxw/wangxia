@@ -53,6 +53,8 @@ export class CrewMember extends Member {
   ack = 0;
   loudUntil = -1;
   lastKnock = -9;
+  /** 上一次在他那边按“用”是什么时候 */
+  lastAct = -9;
   /** 上一次被它盯着是什么时候 */
   threat = 0;
   private idle = 0;
@@ -249,13 +251,13 @@ export class CrewSim extends Level1Sim {
   /** 别人按了“用”：他那边准星对着什么就是什么，这边只核对够不够得着 */
   act(slot: number, id: FocusId): void {
     const m = this.crew[slot]!;
-    if (!m.online || m.down || (this.phase !== 'intro' && this.phase !== 'play') || this.time - m.lastInteract < 0.25) return;
+    if (!m.online || m.down || (this.phase !== 'intro' && this.phase !== 'play') || this.time - m.lastAct < 0.25) return;
     const at = focusSpot(this, id, m.player);
     if (!at || Math.hypot(at.x - m.player.x, at.z - m.player.z) > 3.2) return;
     if (id === 'breaker' && this.progress.power) return;
     if (id === 'call' && (this.calling || this.exit.doorTarget === 1)) return;
     if (id.startsWith('item:') && this.progress.items.includes(id.slice(5))) return;
-    m.lastInteract = this.time;
+    m.lastAct = this.time;
     this.use(id, m);
   }
 
@@ -446,6 +448,8 @@ export class CrewSim extends Level1Sim {
     e.update(dt, this.views);
     if (e.present && (e.state === 'chase' || e.state === 'loiter')) this.crew[e.prey]!.threat = this.time;
     for (const ev of e.events) {
+      // 每台机器都要知道说的是谁，只剩一个人在外面时也一样
+      if (ev.type === 'eaterState') ev.prey = e.prey;
       if (ev.type === 'eaterState' && ev.to === 'chase' && ev.from !== 'loiter') this.progress.chases++;
       if (ev.type === 'caught') this.fell(this.crew[e.got]!);
       else this.emit(ev);

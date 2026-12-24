@@ -57,7 +57,7 @@ export function raycastWalls(solids: readonly Solid[], ox: number, oy: number, o
     }
     if (!ok || axis < 0 || t0 >= best) continue;
     best = t0;
-    normal = axis === 0 ? (dx > 0 ? 3 : 1) : axis === 2 ? (dz > 0 ? 0 : 2) : -1;
+    normal = s.hollow ? -1 : axis === 0 ? (dx > 0 ? 3 : 1) : axis === 2 ? (dz > 0 ? 0 : 2) : -1;
   }
   if (normal === -1 || best >= max) return null;
   return { x: ox + dx * best, y: oy + dy * best, z: oz + dz * best, normal, dist: best };
@@ -71,6 +71,8 @@ export class ChalkBook {
   version = 0;
   /** 联机时把自己画的记下来发给别人；单人是空的 */
   log: ChalkOp[] | null = null;
+  /** 别人刚画到哪儿，给声音用；读走就清掉 */
+  fresh: { by: number; x: number; y: number; z: number } | null = null;
   maxStrokes = CHALK.maxStrokes;
   maxPoints = CHALK.maxPoints;
   private points = 0;
@@ -155,13 +157,21 @@ export class ChalkBook {
       this.points += (op.length - 1) / 2;
       this.trim();
       this.version++;
+      this.touch(cur);
       return;
     }
     const [, n, p, ...pts] = op as ['s', number, number, ...number[]];
     if (!dir(n) || pts.length < 2 || pts.length % 2) return;
     const s: Stroke = { n, p, pts, by };
     this.add(s);
+    this.touch(s);
     if (op[0] === 'b') this.open.set(by, s);
+  }
+
+  private touch(s: Stroke): void {
+    const u = s.pts[s.pts.length - 2]! / 100;
+    const flat = s.n === 0 || s.n === 2;
+    this.fresh = { by: s.by ?? 0, x: flat ? u : s.p / 100, y: s.pts[s.pts.length - 1]! / 100, z: flat ? s.p / 100 : u };
   }
 
   private add(s: Stroke): void {

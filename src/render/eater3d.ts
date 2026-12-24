@@ -7,7 +7,7 @@
 import { Box3, Color, DoubleSide, GLSL3, Group, Mesh, MeshBasicMaterial, PlaneGeometry, RawShaderMaterial, Vector3, type Camera, type Object3D } from 'three';
 import { NOISE, LIGHT } from './glsl';
 import { LOOKS } from './looks';
-import { keepMask, type Uniforms } from './materials';
+import { crewDefines, keepMask, type Uniforms } from './materials';
 import { HEAD } from './pass';
 
 export interface EaterPose {
@@ -37,6 +37,7 @@ export class ShadowLook implements EntityLook {
       transparent: true,
       depthWrite: false,
       side: DoubleSide,
+      defines: crewDefines(shared),
       uniforms: { ...shared, uPose: { value: 0 }, uJolt: { value: 0 }, uNear: { value: 1 } },
       vertexShader: `${HEAD}in vec3 position; in vec2 uv; uniform mat4 modelMatrix, viewMatrix, projectionMatrix; out vec2 vUv; out vec3 vP; void main(){ vUv=uv; vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
       fragmentShader: `${HEAD}${NOISE}${LIGHT}

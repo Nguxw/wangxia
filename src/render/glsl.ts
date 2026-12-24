@@ -76,7 +76,50 @@ vec3 gridLight(vec3 P, vec3 n){
   float b=bounceAt(g);
   return (e*uLampTint+b*uBounceTint*(.75+.25*n.y))+uAmbient;
 }
-vec3 flashLight(vec3 P, vec3 N, vec3 V, float gloss, out vec3 spec){
+#ifdef CREW
+// —— 同伴的手电：最多三只。墙挡不挡得住，看每只手电自己那一行“这个方向多远碰到墙” ——
+uniform int uMateN;
+uniform vec4 uMatePos[3];    // xyz、亮度
+uniform vec4 uMateDir[3];    // xyz、那一行覆盖的半角
+uniform float uMateOf[3];    // 是第几个人拿着的
+uniform sampler2D uMateFan;
+uniform vec4 uBody[4];       // 每个人站哪儿：xz、多高（0 是没有这个人）、是不是我
+const vec3 MATE_TINT=vec3(4.5,3.95,2.9);
+float mateOpen(int i, vec2 h, float r){
+  vec2 f=normalize(uMateDir[i].xz+1e-5); float a=atan(f.x*h.y-f.y*h.x,dot(f,h));
+  float u=a/(2.*uMateDir[i].w)+.5; if(u<=0.||u>=1.) return 0.;
+  float d=texture(uMateFan,vec2(u,(float(i)+.5)/3.)).r; return smoothstep(d+.32,d+.1,r);
+}
+// 人挡在光和墙之间，墙上就有人影
+float bodies(vec3 P, vec3 A, float owner){
+  float k=1.;
+#ifdef SHADOWS
+  vec2 D=P.xz-A.xz; float dd=max(dot(D,D),1e-4);
+  for(int j=0;j<4;j++){
+    vec4 b=uBody[j]; if(b.z<=0.||float(j)==owner) continue;
+    vec2 q=P.xz-b.xy; if(dot(q,q)<.2) continue;
+    float t=clamp(dot(b.xy-A.xz,D)/dd,0.,1.); if(t<=.02||t>=.995) continue;
+    float y=mix(A.y,P.y,t), up=b.z-y; float soft=.025+.15*(1.-t); if(up<-soft||y<0.) continue;
+    // 头、肩、身子、腿，各有各的宽
+    float hd=clamp((up-.14)/.14,-1.,1.); float w=up<.26?.115*sqrt(1.-hd*hd)-max(-up,0.):up<.38?mix(.06,.25,smoothstep(.26,.38,up)):up<.95?.25-.07*(up-.38):.17;
+    k*=smoothstep(-soft*.6,soft,length(A.xz+D*t-b.xy)-w);
+  }
+#endif
+  return k;
+}
+float torchShape(float ang){ return exp(-ang*ang*95.)+exp(-pow((ang-.235)*17.,2.))*.2+smoothstep(.62,.12,ang)*.16+smoothstep(.36,.27,ang)*.34; }
+vec3 mateLight(vec3 P, vec3 N){
+  float s=0.;
+  for(int i=0;i<uMateN;i++){
+    vec3 L=uMatePos[i].xyz-P; float d2=dot(L,L); if(d2>520.) continue; float d=sqrt(d2); L/=d;
+    float c=dot(-L,uMateDir[i].xyz); if(c<.8) continue;
+    vec2 h=P.xz-uMatePos[i].xz; float o=mateOpen(i,h,length(h)); if(o<=0.) continue;
+    s+=uMatePos[i].w*torchShape(acos(min(c,1.)))/(.55+d2*.17)*o*bodies(P,uMatePos[i].xyz,uMateOf[i])*(max(dot(N,L),0.)*.92+.08);
+  }
+  return MATE_TINT*s;
+}
+#endif
+vec3 ownLight(vec3 P, vec3 N, vec3 V, float gloss, out vec3 spec){
   spec=vec3(0.);
   vec3 L=uFlashPos-P; float d2=dot(L,L); float d=sqrt(d2); L/=d;
   float c=dot(-L,uFlashDir);
@@ -90,8 +133,19 @@ vec3 flashLight(vec3 P, vec3 N, vec3 V, float gloss, out vec3 spec){
   float m=(hot+ring+spill+edge)/(.55+d2*.17);
   float nl=max(dot(N,L),0.);
   vec3 H=normalize(L+V);
+#ifdef CREW
+  m*=bodies(P,uFlashPos,uBody[0].w>.5?0.:uBody[1].w>.5?1.:uBody[2].w>.5?2.:3.);
+#endif
   spec=uFlashColor*m*pow(max(dot(N,H),0.),mix(8.,90.,gloss))*gloss*1.6;
   return uFlashColor*m*(nl*.92+.08);
+}
+// 手里的手电，加上同伴的
+vec3 flashLight(vec3 P, vec3 N, vec3 V, float gloss, out vec3 spec){
+  vec3 l=ownLight(P,N,V,gloss,spec);
+#ifdef CREW
+  l+=mateLight(P,N);
+#endif
+  return l;
 }
 // 输出线性的高动态范围颜色；曝光、空气、曲线都在后期做
 vec3 finish(vec3 c, vec3 P, float glow, out float mask){ mask=glow; return clamp(c,0.,60.); }

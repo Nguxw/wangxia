@@ -2,6 +2,7 @@
 import { Group, Mesh, type BufferGeometry, type RawShaderMaterial } from 'three';
 import { rightSign, type ChalkBook, type Stroke } from '../sim/chalk';
 import type { MasterMark } from '../sim/level';
+import { CREW_COLORS } from './looks';
 import { chalkMaterial, type Uniforms } from './materials';
 import { Mesher } from './mesher';
 
@@ -9,15 +10,14 @@ const LIFT = 0.004;
 
 export class Chalk3D {
   readonly group = new Group();
-  private readonly mine: RawShaderMaterial;
+  /** 每个座位一种颜色的粉笔；单人只有第一种 */
+  private readonly sets: { mat: RawShaderMaterial; geo: BufferGeometry | null; mesh: Mesh | null; key: string }[];
   private readonly his: RawShaderMaterial;
-  private geo: BufferGeometry | null = null;
-  private mesh: Mesh | null = null;
   private version = -1;
   private readonly masterGeo: BufferGeometry;
 
-  constructor(shared: Uniforms, marks: readonly MasterMark[]) {
-    this.mine = chalkMaterial(shared, [0.86, 0.86, 0.82], 1);
+  constructor(shared: Uniforms, marks: readonly MasterMark[], hands = 1) {
+    this.sets = CREW_COLORS.slice(0, hands).map((c) => ({ mat: chalkMaterial(shared, c.chalk, 1), geo: null, mesh: null, key: '' }));
     // 十一年前的记号，蹭淡了，粉笔是黄的
     this.his = chalkMaterial(shared, [0.74, 0.76, 0.86], 0.72);
     const m = new Mesher();
@@ -31,28 +31,39 @@ export class Chalk3D {
   sync(book: ChalkBook): void {
     if (book.version === this.version) return;
     this.version = book.version;
-    this.geo?.dispose();
-    const m = new Mesher();
-    for (const s of book.strokes) ribbon(m, s, 0.013);
-    if (m.empty) {
-      if (this.mesh) this.mesh.visible = false;
-      this.geo = null;
-      return;
+    for (const [i, k] of this.sets.entries()) {
+      const mine = this.sets.length === 1 ? book.strokes : book.strokes.filter((s) => (s.by ?? 0) === i);
+      // 别人在画，我那一份没变就不用重做
+      const a = mine[0];
+      const z = mine[mine.length - 1];
+      const key = z ? `${mine.length},${mine.reduce((n, s) => n + s.pts.length, 0)},${a!.pts[0]},${a!.pts[1]},${z.pts[z.pts.length - 2]},${z.pts[z.pts.length - 1]}` : '';
+      if (key === k.key) continue;
+      k.key = key;
+      k.geo?.dispose();
+      const m = new Mesher();
+      for (const s of mine) ribbon(m, s, 0.013);
+      if (m.empty) {
+        if (k.mesh) k.mesh.visible = false;
+        k.geo = null;
+        continue;
+      }
+      k.geo = m.build();
+      if (!k.mesh) {
+        k.mesh = new Mesh(k.geo, k.mat);
+        k.mesh.renderOrder = 3;
+        this.group.add(k.mesh);
+      }
+      k.mesh.geometry = k.geo;
+      k.mesh.visible = true;
     }
-    this.geo = m.build();
-    if (!this.mesh) {
-      this.mesh = new Mesh(this.geo, this.mine);
-      this.mesh.renderOrder = 3;
-      this.group.add(this.mesh);
-    }
-    this.mesh.geometry = this.geo;
-    this.mesh.visible = true;
   }
 
   dispose(): void {
-    this.geo?.dispose();
+    for (const k of this.sets) {
+      k.geo?.dispose();
+      k.mat.dispose();
+    }
     this.masterGeo.dispose();
-    this.mine.dispose();
     this.his.dispose();
   }
 }

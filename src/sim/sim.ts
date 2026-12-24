@@ -451,12 +451,12 @@ export class Level1Sim implements Stage {
     }
   }
 
-  protected powerOn(_m?: Member): void {
+  protected powerOn(m?: Member): void {
     const box = this.plan.props.find((q) => q.kind === 'breaker')!;
     this.progress.power = true;
     this.sincePower = 0;
     const lamps = this.lamps.powerOn(box.x, box.z, 15);
-    this.emit({ type: 'power', lamps });
+    this.emit({ type: 'power', lamps }, m);
     this.say('breaker.on');
     this.exit.lamp = 1;
     this.exit.arrow = true;

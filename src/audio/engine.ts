@@ -1,7 +1,8 @@
 /** 声音：谁在响、从哪儿响、响多大。声源跟着规则层的状态走。 */
 import { clamp01, damp } from '../core/math';
 import { distanceField } from '../sim/grid';
-import type { Level1Sim, SimEvent } from '../sim/sim';
+import type { SimEvent } from '../sim/sim';
+import type { Stage } from '../sim/stage';
 import * as S from './synth';
 
 interface Hum {
@@ -45,6 +46,7 @@ export const RECIPES: [string, () => Float32Array][] = [
   ...many('pickup', 1, () => S.click('pickup')),
   ...many('fuse', 1, () => S.click('fuse')),
   ...many('paper', 2, S.paperRustle),
+  ...many('knock', 3, S.wallKnock),
   ...many('swell', 1, S.swell),
   ...many('stop', 1, S.tapeStop),
 ];
@@ -68,6 +70,8 @@ export class Sound {
   private nextChalk = 0;
   private lastFloor = -1;
   private seq = 0;
+  /** 同伴走到第几步、手电开没开，用来在他那边放脚步和开关声 */
+  private readonly heard = new Map<number, { step: number; light: boolean; chalk: number }>();
   private muted = false;
   private volume = 0.85;
   private paused = false;
@@ -240,8 +244,35 @@ export class Sound {
     this.play(name, name === 'paper' ? 0.5 : 0.25, undefined, { wet: 0 });
   }
 
-  event(e: SimEvent, sim: Level1Sim): void {
-    if (!this.ctx) return;
+  /** 别人弄出来的动静：从他站的地方响，不当成自己手上的 */
+  private away(e: SimEvent, sim: Stage): boolean {
+    if (e.who === undefined || e.who === sim.slot) return false;
+    const m = sim.mates.find((k) => k.slot === e.who);
+    const from = m ? { x: m.x, y: 1.2, z: m.z } : null;
+    switch (e.type) {
+      case 'button':
+      case 'pickup':
+      case 'fuseIn':
+      case 'note':
+        if (from) this.play({ button: 'button', pickup: 'pickup', fuseIn: 'fuse', note: 'paper' }[e.type], 0.5, from, { ref: 1.6 });
+        return true;
+      case 'caught':
+        // 隔着几条走廊，一声很闷的断带
+        if (from) this.play('stop', 0.75, from, { ref: 5, rate: 0.8, wet: 1.4 });
+        return true;
+      case 'sheet':
+      case 'light':
+      case 'say':
+      case 'wake':
+      case 'step':
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  event(e: SimEvent, sim: Stage): void {
+    if (!this.ctx || this.away(e, sim)) return;
     const g = sim.plan.grid;
     const at = (c: number, y = 2.6) => ({ x: g.centerX(c), y, z: g.centerZ(c) });
     const lift = (n: 'arrival' | 'exit') => ({ x: sim[n].frame.x, y: 1.2, z: sim[n].frame.z });
@@ -263,10 +294,14 @@ export class Sound {
         this.play('heavy', 0.3, at(e.cell, 0.3), { ref: 2.6, rate: 0.8 });
         break;
       case 'eaterState':
-        if (e.to === 'chase' && e.from !== 'loiter') {
-          this.play('swell', 0.85, undefined, { wet: 0.3 });
-          this.duckUntil = this.ctx.currentTime + 0.7;
-        }
+        // 灯声被抽走的那一下，只给它盯上的人
+        if (e.to === 'chase' && e.from !== 'loiter' && this.mine(e.prey, sim)) this.alarm();
+        break;
+      case 'eaterTurn':
+        if (this.mine(e.prey, sim)) this.alarm();
+        break;
+      case 'knock':
+        this.play('knock', 0.8, e.who === sim.slot ? undefined : { x: e.x, y: 1.3, z: e.z }, { ref: 6, wet: e.who === sim.slot ? 0.6 : 1.3 });
         break;
       case 'caught':
         this.play('stop', 0.9, undefined, { wet: 0.2 });
@@ -334,7 +369,40 @@ export class Sound {
     }
   }
 
-  update(sim: Level1Sim, cam: { x: number; y: number; z: number; yaw: number; pitch: number }, dt: number, live: boolean): void {
+  private mine(prey: number | undefined, sim: Stage): boolean {
+    return prey === undefined || prey === sim.slot;
+  }
+
+  private alarm(): void {
+    this.play('swell', 0.85, undefined, { wet: 0.3 });
+    this.duckUntil = this.ctx!.currentTime + 0.7;
+  }
+
+  /** 同伴的脚步、开关手电、画粉笔：都从他那儿来 */
+  private mates(sim: Stage): void {
+    for (const m of sim.mates) {
+      const step = Math.floor(m.stride);
+      let h = this.heard.get(m.slot);
+      if (!h) this.heard.set(m.slot, (h = { step, light: m.light, chalk: 0 }));
+      const at = { x: m.x, y: 0.1, z: m.z };
+      if (step !== h.step && m.speed > 0.3 && !m.down) {
+        const cab = sim.plan.zone[sim.plan.grid.cellAt(m.x, m.z)] === 3;
+        const loud = m.crouch > 0.5 ? 0.14 : m.running ? 0.85 : 0.42;
+        this.play(cab ? 'metal' : 'carpet', cab ? loud * 0.7 : loud, at, { ref: 2.2, rate: m.running ? 1.06 : 0.97, wet: 0.8 });
+      }
+      h.step = step;
+      if (m.light !== h.light && !m.down) this.play('light', 0.3, { ...at, y: 1.3 }, { ref: 1.6 });
+      h.light = m.light;
+    }
+    const f = sim.chalk.fresh;
+    sim.chalk.fresh = null;
+    const h = f && this.heard.get(f.by);
+    if (!h || this.ctx!.currentTime < h.chalk) return;
+    h.chalk = this.ctx!.currentTime + 0.12;
+    this.play('chalk', 0.34, f, { ref: 1.6 });
+  }
+
+  update(sim: Stage, cam: { x: number; y: number; z: number; yaw: number; pitch: number }, dt: number, live: boolean): void {
     const ctx = this.ctx;
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -346,6 +414,7 @@ export class Sound {
       this.nextAssign = now + 0.14;
       this.assign(sim, cam);
     }
+    if (sim.mates.length) this.mates(sim);
     const inCab = sim.plan.zone[sim.playerCell] === 3;
     const cabDoor = inCab ? (sim.arrival.inside(sim.player.x, sim.player.z) ? sim.arrival.door : sim.exit.door) : 1;
     for (const h of this.hums) {
@@ -360,9 +429,11 @@ export class Sound {
     let want = 0;
     if (live && e.present && (e.state === 'chase' || e.state === 'loiter')) {
       const d = Math.hypot(e.x - cam.x, e.z - cam.z);
-      want = e.state === 'chase' ? 0.26 + 0.42 * clamp01(1 - d / 24) : 0.2 * clamp01(1 - d / 16);
+      // 追的是别人：离得近才紧张起来
+      if (e.state === 'chase') want = sim.hunted ? 0.26 + 0.42 * clamp01(1 - d / 24) : 0.4 * clamp01(1 - d / 18);
+      else want = 0.2 * clamp01(1 - d / 16);
     } else if (live && e.present && e.state === 'search') want = 0.1;
-    if (sim.phase === 'leaving') want = 0.1;
+    if (sim.scene === 'leaving') want = 0.1;
     this.dreadGain.gain.value = damp(this.dreadGain.gain.value, want, want > this.dreadGain.gain.value ? 2.2 : 0.8, dt);
 
     // —— 机器 ——
@@ -377,7 +448,7 @@ export class Sound {
 
     // —— 喘 ——
     const p = sim.player;
-    if (live && now > this.nextBreath && sim.phase !== 'blackout') {
+    if (live && now > this.nextBreath && sim.scene !== 'blackout') {
       const tired = 1 - p.stamina;
       if (tired > 0.4 || p.exhausted) {
         const hard = p.exhausted || p.running;
@@ -387,7 +458,7 @@ export class Sound {
     }
   }
 
-  private assign(sim: Level1Sim, cam: { x: number; z: number }): void {
+  private assign(sim: Stage, cam: { x: number; z: number }): void {
     const g = sim.plan.grid;
     const cell = sim.playerCell;
     const field = distanceField(g, cell);

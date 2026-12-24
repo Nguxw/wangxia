@@ -2,11 +2,13 @@
 import { Frustum, LinearSRGBColorSpace, Matrix4, NoToneMapping, PerspectiveCamera, Scene, Vector3, Vector4, WebGLRenderer } from 'three';
 import { clamp, clamp01, damp, lerp, smoothstep } from '../core/math';
 import { ROOM_H } from '../sim/grid';
-import type { Level1Sim } from '../sim/sim';
+import type { Stage } from '../sim/stage';
 import { Chalk3D } from './chalk3d';
+import { CrewLight } from './crewlight';
 import { createEaterLook, type EntityLook } from './eater3d';
 import { Lift3D } from './lift3d';
 import { LightGrid } from './lightgrid';
+import { Crew3D } from './mate3d';
 import { sharedUniforms, type Uniforms } from './materials';
 import { Osd } from './osd';
 import { Post } from './post';
@@ -27,6 +29,12 @@ export interface Look {
   back: number;
 }
 
+/** 每帧可能要换掉的东西 */
+export interface Shot {
+  /** 被抓的那一下：把它摆在镜头转过去看得见的地方，不动规则层里的它 */
+  eater?: { x: number; z: number } | null;
+}
+
 const FOV = 63;
 
 export class View {
@@ -42,6 +50,9 @@ export class View {
   private props: Props3D | null = null;
   private chalk: Chalk3D | null = null;
   private eater: EntityLook | null = null;
+  /** 只有联机才有 */
+  private crewLight: CrewLight | null = null;
+  private crew: Crew3D | null = null;
   private u: Uniforms = {};
   private readonly frustum = new Frustum();
   private readonly pv = new Matrix4();
@@ -95,12 +106,13 @@ export class View {
   }
 
   /** 建一层。返回一个函数，反复调用直到返回 1 */
-  load(sim: Level1Sim): () => number {
+  load(sim: Stage, crew = false): () => number {
     this.unload();
     this.tex ??= bakeTextures(this.renderer, this.low ? 512 : 1024);
-    const grid = new LightGrid(sim.plan, this.low ? 4 : 6);
+    const grid = new LightGrid(sim.plan, this.low ? 4 : 6, crew);
     this.grid = grid;
-    this.u = sharedUniforms(grid, this.tex);
+    this.crewLight = crew ? new CrewLight(!this.low) : null;
+    this.u = sharedUniforms(grid, this.tex, this.crewLight?.uniforms);
     this.post.attach(this.u, this.low);
     const scene = new Scene();
     this.scene = scene;
@@ -108,7 +120,9 @@ export class View {
     this.world = new WorldMesh(sim.plan, this.u, this.tex);
     this.props = new Props3D(sim.plan, this.u);
     this.lifts = [new Lift3D(sim.arrival, this.u, { sheet: true }), new Lift3D(sim.exit, this.u, { sheet: false })];
-    this.chalk = new Chalk3D(this.u, sim.plan.marks);
+    this.chalk = new Chalk3D(this.u, sim.plan.marks, crew ? 4 : 1);
+    this.crew = crew ? new Crew3D(this.u) : null;
+    if (this.crew) scene.add(this.crew.group);
     this.eater = createEaterLook(this.u);
     scene.add(this.world.group, this.props.group, this.chalk.group, this.eater.object, ...this.lifts.map((l) => l.group));
     this.exposure = 1;
@@ -118,9 +132,11 @@ export class View {
 
   /** 加载时就把所有着色器编译好，免得它第一次出现时卡住 */
   warm(): void {
+    this.crew?.show(true);
     this.renderer.setRenderTarget(this.post.scene);
     this.renderer.compile(this.scene, this.camera);
     this.renderer.setRenderTarget(null);
+    this.crew?.show(false);
   }
 
   unload(): void {
@@ -129,6 +145,10 @@ export class View {
     this.props?.dispose();
     this.chalk?.dispose();
     this.eater?.dispose();
+    this.crew?.dispose();
+    this.crewLight?.dispose();
+    this.crew = null;
+    this.crewLight = null;
     for (const l of this.lifts) l.dispose();
     this.lifts = [];
     this.grid = null;
@@ -166,7 +186,7 @@ export class View {
     return false;
   }
 
-  render(sim: Level1Sim, look: Look, alpha: { x: number; z: number; eye: number }, dt: number): void {
+  render(sim: Stage, look: Look, alpha: { x: number; z: number; eye: number }, dt: number, shot: Shot = {}): void {
     const { grid } = this;
     if (!grid || !this.w) return;
     const t0 = performance.now();
@@ -191,7 +211,7 @@ export class View {
     const yaw = look.yaw + look.back * Math.PI + hx + Math.sin(this.bob) * this.bobAmp * 0.12;
     const pitch = look.pitch * (1 - look.back * 0.8) + hy + jx + Math.sin(t * 2.6) * 0.006 * tired + Math.cos(this.bob * 2) * this.bobAmp * 0.12;
     this.roll = damp(this.roll, Math.sin(this.bob) * this.bobAmp * 0.2, 12, dt);
-    const caught = sim.phase === 'blackout' ? sim.t : -1;
+    const caught = sim.scene === 'blackout' ? sim.sceneT : -1;
     if (caught >= 0) this.roll += smoothstep(0.35, 1.2, caught) * 0.09;
     const rx = Math.cos(look.yaw);
     const rz = -Math.sin(look.yaw);
@@ -243,7 +263,7 @@ export class View {
     grid.spot2.set(outside.x, outside.z, 0.8, l.door * l.lamp * 0.35);
 
     // —— 实体 ——
-    const e = sim.eater;
+    const e = shot.eater ? { ...sim.eater, ...shot.eater, present: true } : sim.eater;
     if (e.steps !== this.lastSteps) {
       this.lastSteps = e.steps;
       this.jolt = 1;
@@ -253,13 +273,19 @@ export class View {
     if (e.present && this.dark.w < 0.45) this.dark.w = 0.45;
     (u.uEater!.value as Vector4).copy(this.dark);
 
+    // —— 同伴 ——
+    if (this.crewLight) {
+      this.crewLight.update(sim, sim.mates, grid, dt);
+      this.crew!.update(sim, sim.mates, cam.position, this.crewLight.level, dt, t);
+    }
+
     // —— 灯 ——
     this.world!.setLamps(sim.lamps.level);
     grid.update(this.renderer, sim.lamps.level, this.frustum, this.dark, this.low ? 3 : 5);
     u.uBounce!.value = grid.bounce;
 
     // —— 自动曝光 ——
-    const seen = this.meter(sim, cam.position, this.tmp) + flashNear + 0.05 * beam;
+    const seen = this.meter(sim, cam.position, this.tmp) + flashNear + 0.05 * beam + (this.crewLight ? this.mateGlare(sim, cam.position) : 0);
     const want = clamp(0.92 / (seen + 0.34), 0.55, 3.2);
     this.exposure = damp(this.exposure, want, want > this.exposure ? 1.1 : 4.5, dt);
 
@@ -275,14 +301,30 @@ export class View {
     r.render(this.scene, cam);
 
     const tape = [0, 0.45, 1][this.o.tape]!;
-    this.osd.draw(sim.progress.clock, sim.progress.battery, sim.flashlight, t);
+    this.osd.draw(sim.clock, sim.progress.battery, sim.flashlight, t);
     this.post.render(r, cam, { time: t, dt, exposure: this.exposure, tape, glitch: this.glitch, gain: clamp01((this.exposure - 0.5) / 1.6), fade: this.fade });
     this.drawInfo = { calls: r.info.render.calls, tris: r.info.render.triangles, ms: performance.now() - t0 };
     r.info.reset();
   }
 
+  /** 镜头正对着的地方，同伴的手电照得多亮 */
+  private mateGlare(sim: Stage, c: Vector3): number {
+    const dir = this.camera.getWorldDirection(this.tmp);
+    const d = Math.max(0, sim.plan.occ.raycast(c.x, c.z, dir.x, dir.z, 9) - 0.3);
+    const f = Math.hypot(dir.x, dir.z) || 1;
+    return this.crewLight!.at(c.x + (dir.x / f) * d, Math.min(2.6, Math.max(0, c.y + (dir.y / f) * d)), c.z + (dir.z / f) * d, sim.plan.occ);
+  }
+
+  /** 世界里的一点在画面的哪儿：0..1，左上角是原点；在身后返回 null */
+  place(x: number, y: number, z: number): { x: number; y: number } | null {
+    const v = this.tmp.set(x, y, z).applyMatrix4(this.camera.matrixWorldInverse);
+    if (v.z > -0.2) return null;
+    v.applyMatrix4(this.camera.projectionMatrix);
+    return { x: v.x * 0.5 + 0.5, y: 0.5 - v.y * 0.5 };
+  }
+
   /** 估一下镜头前有多亮：脚下和前方各取一点 */
-  private meter(sim: Level1Sim, c: Vector3, dir: Vector3): number {
+  private meter(sim: Stage, c: Vector3, dir: Vector3): number {
     if (sim.plan.zone[sim.playerCell] === 3) {
       const l = sim.arrival.inside(c.x, c.z) ? sim.arrival : sim.exit;
       return lerp(l.lamp * 0.62, this.probe(sim, c.x, c.z) * 0.6 + 0.2, l.door * 0.5);
@@ -292,7 +334,7 @@ export class View {
     return this.probe(sim, c.x, c.z) * 0.4 + this.probe(sim, c.x + (dir.x / f) * d, c.z + (dir.z / f) * d) * 0.6;
   }
 
-  private probe(sim: Level1Sim, x: number, z: number): number {
+  private probe(sim: Stage, x: number, z: number): number {
     const g = sim.plan.grid;
     const cell = g.cellAt(x, z);
     const cx = g.cx(cell);

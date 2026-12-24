@@ -398,6 +398,29 @@ export function click(kind: 'light' | 'button' | 'pickup' | 'fuse'): Buf {
   return finish(b, 0.6);
 }
 
+/** 指节敲墙，两下。石膏板后面是空的 */
+export function wallKnock(seed: number): Buf {
+  const b = buf(0.62);
+  const n = new Noise(seed * 53 + 610);
+  const body = new Biquad('bp', 176 + (seed % 3) * 9, 5);
+  const skin = new Biquad('bp', 940, 1.4);
+  const at = [0, 0.19 + (seed % 3) * 0.012];
+  for (let i = 0; i < b.length; i++) {
+    const w = n.next();
+    let hit = 0;
+    let ring = 0;
+    for (const [k, a] of at.entries()) {
+      const t = i / RATE - a;
+      if (t < 0) continue;
+      const v = k ? 0.86 : 1;
+      hit += Math.exp(-t * 420) * v;
+      ring += (Math.sin(TAU * 118 * t) * Math.exp(-t * 26) + Math.sin(TAU * 187 * t) * Math.exp(-t * 34) * 0.6) * v;
+    }
+    b[i] = body.run(w * hit) * 9 + skin.run(w * hit) * 1.7 + ring * 0.55;
+  }
+  return finish(b, 0.85);
+}
+
 export function paperRustle(seed: number): Buf {
   const b = buf(0.55);
   const n = new Noise(seed + 900);

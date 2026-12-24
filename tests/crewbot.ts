@@ -1,9 +1,10 @@
 /** 几个机器人一起玩：房主跑模拟，别人拿镜像，中间是带延迟、抖动、丢包的假线。 */
 import { Rng } from '../src/core/rng';
+import { GuestSync } from '../src/net/guest';
 import { HostSync } from '../src/net/host';
 import { LoopWire, type LoopOptions } from '../src/net/link';
 import { MirrorSim } from '../src/net/mirror';
-import { decodeSnap, encodeInputs, type ToGuest, type ToHost } from '../src/net/wire';
+import type { ToGuest, ToHost } from '../src/net/wire';
 import { CrewSim } from '../src/sim/crew';
 import type { SimEvent } from '../src/sim/sim';
 import { Bot, type BotOptions } from './bot';
@@ -17,7 +18,7 @@ export class FakeGuest {
   wire!: LoopWire;
   online = false;
   events: SimEvent[] = [];
-  private n = 0;
+  private sync!: GuestSync;
 
   constructor(
     readonly party: Party,
@@ -32,19 +33,13 @@ export class FakeGuest {
     this.online = true;
     this.sim = new MirrorSim(party.seed, slot);
     this.bot = new Bot(this.sim, this.o);
+    this.sync = new GuestSync(this.sim, (m) => wire.b.send(JSON.stringify(m), true), (b) => wire.b.send(b, false));
     wire.b.onText = (t) => {
       const m = JSON.parse(t) as ToGuest;
-      if (m.k === 'full') {
-        this.sim.sync(m.full);
-        this.bot.input.yaw = m.full.yaw;
-      } else if (m.k === 'ev') this.sim.onEvents(m.at, m.e, m.l);
-      else if (m.k === 'sh') this.sim.onShared(m.at, m.s);
-      else if (m.k === 'c') for (const op of m.o) this.sim.chalk.apply(m.by, op);
+      this.sync.message(m);
+      if (m.k === 'full') this.bot.input.yaw = m.full.yaw;
     };
-    wire.b.onBinary = (b) => {
-      const s = decodeSnap(b);
-      if (s) this.sim.onSnap(s);
-    };
+    wire.b.onBinary = (b) => this.sync.binary(b);
     wire.a.onText = (t) => party.host.message(slot, JSON.parse(t) as ToHost);
     wire.a.onBinary = (b) => party.host.binary(slot, b);
     wire.a.onClose = () => party.host.detach(slot);
@@ -58,7 +53,7 @@ export class FakeGuest {
 
   step(): void {
     if (!this.online) return;
-    const { sim, bot, wire } = this;
+    const { sim, bot } = this;
     const i = bot.think(DT);
     this.party.tweak?.(i, this.slot, sim);
     sim.step(DT, i);
@@ -66,10 +61,7 @@ export class FakeGuest {
       if (e.type === 'wake' && e.who === this.slot) bot.input.yaw = sim.player.yaw;
       if (e.type !== 'step') this.events.push(e);
     }
-    const o = sim.out;
-    for (const id of o.use.splice(0)) wire.b.send(JSON.stringify({ k: 'use', id }), true);
-    if (o.chalk.length) wire.b.send(JSON.stringify({ k: 'c', o: o.chalk.splice(0) }), true);
-    if (++this.n % 2 === 0 && o.walk.length) wire.b.send(encodeInputs(o.walk), false);
+    this.sync.flush();
   }
 }
 

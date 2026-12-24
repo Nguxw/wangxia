@@ -67,11 +67,14 @@ export class LightGrid {
   private readonly sphere = new Sphere(new Vector3(), 9.5);
   readonly spot = new Vector4(0, 0, 0, 0);
   readonly spot2 = new Vector4(0, 0, 0, 0);
+  /** 同伴的手电打在哪儿 */
+  readonly spots = [new Vector4(), new Vector4(), new Vector4()];
 
   /** tpc：每格几个光照点。4 是 0.75 米一个，6 是半米一个，影子更清楚 */
   constructor(
     private readonly plan: LevelPlan,
     private readonly tpc: number,
+    crew = false,
   ) {
     const { grid, lamps, occ } = plan;
     const TPC = tpc;
@@ -203,6 +206,9 @@ void main(){
     this.spread = new Pass(
       /* glsl */ `
 uniform sampler2D uPrev; uniform sampler2D uDirect; uniform sampler2D uFlow; uniform vec4 uGridDim; uniform vec4 uSpot; uniform vec4 uSpot2; uniform vec4 uDark; uniform float uLeak; out vec4 o;
+#ifdef CREW
+uniform vec4 uSpots[3];
+#endif
 void main(){
   ivec2 c=ivec2(gl_FragCoord.xy); vec4 f=texelFetch(uFlow,c,0);
   float b=texelFetch(uPrev,c,0).r;
@@ -216,6 +222,9 @@ void main(){
   vec2 P=(vec2(c)+.5)*uGridDim.z;
   vec2 d=P-uSpot.xy; src+=uSpot.w*exp(-dot(d,d)/(uSpot.z*uSpot.z));
   d=P-uSpot2.xy; src+=uSpot2.w*exp(-dot(d,d)/(uSpot2.z*uSpot2.z));
+#ifdef CREW
+  for(int i=0;i<3;i++){ d=P-uSpots[i].xy; if(uSpots[i].w>0.) src+=uSpots[i].w*exp(-dot(d,d)/(uSpots[i].z*uSpots[i].z)); }
+#endif
   float v=mix(avg,src,uLeak);
   d=P-uDark.xy; v*=1.-uDark.w*.6*exp(-dot(d,d)/max(uDark.z*uDark.z*.4,.01));
   o=vec4(v,0.,0.,1.);
@@ -227,9 +236,11 @@ void main(){
         uGridDim: { value: this.dim },
         uSpot: { value: this.spot },
         uSpot2: { value: this.spot2 },
+        ...(crew ? { uSpots: { value: this.spots } } : {}),
         uDark: { value: new Vector4() },
         uLeak: { value: 0.035 * (4 / TPC) ** 2 },
       },
+      crew ? { CREW: 1 } : {},
     );
   }
 

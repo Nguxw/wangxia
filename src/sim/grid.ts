@@ -36,6 +36,8 @@ export interface Solid {
   z1: number;
   y0: number;
   y1: number;
+  /** 架子、椅子这类镂空的东西：挡手，但粉笔不能画在它的外框上 */
+  hollow?: boolean;
 }
 
 export interface Pillar {

@@ -675,7 +675,7 @@ function propSolid(p: Prop): Solid | null {
     const sn = Math.abs(Math.sin(p.yaw));
     const ex = hx * cs + hz * sn;
     const ez = hx * sn + hz * cs;
-    return { x0: p.x - ex, x1: p.x + ex, z0: p.z - ez, z1: p.z + ez, y0: p.y, y1: p.y + h };
+    return { x0: p.x - ex, x1: p.x + ex, z0: p.z - ez, z1: p.z + ez, y0: p.y, y1: p.y + h, hollow: p.kind !== 'carton' };
   };
   switch (p.kind) {
     case 'toolbag':

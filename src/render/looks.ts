@@ -16,3 +16,14 @@ export interface EntityModel {
 export const LOOKS: Record<'lampEater', EntityModel> = {
   lampEater: { model: '', height: 2.6, yaw: 0 },
 };
+
+/**
+ * 联机时四个座位各自的颜色：安全帽、粉笔、名字都用它。
+ * 粉笔的颜色要压得住黄灯光，所以比帽子更艳。
+ */
+export const CREW_COLORS: readonly { css: string; helmet: string; chalk: [number, number, number] }[] = [
+  { css: '#efe9d8', helmet: '#e6e2d6', chalk: [0.86, 0.86, 0.82] },
+  { css: '#ff7a66', helmet: '#c23a2a', chalk: [1.0, 0.3, 0.26] },
+  { css: '#7fb4ff', helmet: '#2f63b4', chalk: [0.26, 0.56, 1.25] },
+  { css: '#8fd67c', helmet: '#3f8a3c', chalk: [0.34, 0.92, 0.36] },
+];

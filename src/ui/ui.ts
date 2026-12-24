@@ -1,12 +1,12 @@
 /** 画面之外的一切：标题、菜单、设置、提示、字条、触摸按钮。 */
 import type { Settings } from '../save/save';
 import type { TouchPads } from '../input/input';
-import { END, HINTS, KEYS, NOTES, OPENING, SHEET, TOUCH_KEYS, UI } from '../story/text';
+import { CREW, CREW_HINTS, END, HINTS, KEYS, NOTES, OPENING, SHEET, TOUCH_KEYS, UI } from '../story/text';
 import { btn, h } from './dom';
 import './style.css';
 
 export type TitleMode = 'new' | 'saved' | 'finished';
-export type HintId = keyof (typeof HINTS)['desktop'];
+export type HintId = keyof (typeof HINTS)['desktop'] | keyof (typeof CREW_HINTS)['desktop'];
 
 export interface UiHooks {
   start(): void;
@@ -21,9 +21,22 @@ export interface UiHooks {
   skip(down: boolean): void;
   click(): void;
   page(): void;
+  /** 敲墙 */
+  knock(): void;
 }
 
-type PanelId = 'title' | 'pause' | 'settings' | 'controls' | 'confirm' | 'reader' | 'opening' | 'end' | 'load' | 'fatal';
+export type PanelId = 'title' | 'pause' | 'settings' | 'controls' | 'confirm' | 'reader' | 'opening' | 'end' | 'load' | 'fatal' | 'room' | 'join' | 'wait' | 'hand' | 'reply' | 'rules' | 'lost';
+
+/** 跟在同伴头顶的名字 */
+export interface Tag {
+  slot: number;
+  name: string;
+  color: string;
+  /** 0..1，左上角是原点 */
+  x: number;
+  y: number;
+  alpha: number;
+}
 
 export class Ui {
   readonly root = h('div', 'ui');
@@ -41,6 +54,12 @@ export class Ui {
   private readonly titleMenu = h('div', 'menu');
   private readonly loadBar = h('i');
   private readonly loadText = h('p');
+  private readonly tags = new Map<number, HTMLElement>();
+  /** 联机界面往标题和暂停菜单里加的东西 */
+  extraTitle: () => HTMLElement[] = () => [];
+  extraPause: () => HTMLElement[] = () => [];
+  /** 房间里还在走，菜单上要说一声 */
+  crewed = false;
   private pages: string[] = [];
   private pageAt = 0;
   private stack: PanelId[] = [];
@@ -85,11 +104,16 @@ export class Ui {
     };
     const pause = pad('p-pause', UI.touch.pause);
     const papers = pad('p-papers', UI.touch.papers);
+    const knock = pad('p-knock', UI.touch.knock);
+    knock.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      hooks.knock();
+    });
     // 用 pointerup：摇杆那只手还按着时 click 不一定来
     pause.addEventListener('pointerup', () => this.onPause());
     papers.addEventListener('pointerup', () => hooks.papers());
     const { use, light, chalk, crouch, back } = this.pads;
-    this.hud.append(this.dot, this.use, this.wind, h('div', 'pads', stick, h('div', 'ghost'), use, light, chalk, crouch, back, pause, papers, h('div', 'turn', UI.rotate)), this.skip);
+    this.hud.append(this.dot, this.use, this.wind, h('div', 'pads', stick, h('div', 'ghost'), use, light, chalk, crouch, back, pause, papers, knock, h('div', 'turn', UI.rotate)), this.skip);
     this.root.append(this.hud, this.tip, this.say);
 
     this.buildTitle();
@@ -97,6 +121,7 @@ export class Ui {
     this.panel('settings', 'sheet');
     this.panel('controls', 'sheet');
     this.panel('confirm', 'sheet');
+    for (const id of ['room', 'join', 'wait', 'hand', 'reply', 'rules'] as const) this.panel(id, `sheet crew c-${id}`);
     const reader = this.panel('reader', 'reader');
     reader.append(this.page);
     reader.addEventListener('pointerdown', (e) => {
@@ -104,6 +129,7 @@ export class Ui {
     });
     this.panel('opening', 'card').append(h('div', '', ...OPENING.map((t) => h('p', '', t))));
     this.panel('end', 'card end');
+    this.panel('lost', 'sheet crew c-lost');
     this.loadText.textContent = UI.loading;
     const load = this.panel('load', 'card load');
     load.append(h('div', '', this.loadText, h('div', 'bar', this.loadBar)));
@@ -117,6 +143,10 @@ export class Ui {
 
   // ———— 面板 ————
 
+  pane(id: PanelId): HTMLElement {
+    return this.panels.get(id)!;
+  }
+
   private panel(id: PanelId, cls: string): HTMLElement {
     const p = h('section', `panel ${cls}`);
     this.panels.set(id, p);
@@ -124,7 +154,7 @@ export class Ui {
     return p;
   }
 
-  private show(id: PanelId, on: boolean): void {
+  show(id: PanelId, on: boolean): void {
     this.panels.get(id)!.classList.toggle('show', on);
   }
 
@@ -133,12 +163,18 @@ export class Ui {
   }
 
   /** 菜单一层套一层：打开压栈，返回出栈 */
-  private open(id: PanelId): void {
+  open(id: PanelId): void {
     const top = this.stack[this.stack.length - 1];
+    if (top === id) return;
     if (top) this.show(top, false);
     this.stack.push(id);
     this.show(id, true);
     this.focusFirst(id);
+  }
+
+  /** 最上面开着的是哪个 */
+  get top(): PanelId | undefined {
+    return this.stack[this.stack.length - 1];
   }
 
   /** 返回 false 表示已经在最外层 */
@@ -155,7 +191,7 @@ export class Ui {
     return true;
   }
 
-  private closeAll(): void {
+  closeAll(): void {
     for (const id of this.stack) this.show(id, false);
     this.stack = [];
     (document.activeElement as HTMLElement | null)?.blur?.();
@@ -169,7 +205,8 @@ export class Ui {
   }
 
   private arrows(e: KeyboardEvent): void {
-    if (e.target instanceof HTMLInputElement) return;
+    if (e.target instanceof HTMLTextAreaElement || (e.target instanceof HTMLInputElement && e.code !== 'ArrowDown' && e.code !== 'ArrowUp')) return;
+    if (e.target instanceof HTMLInputElement && e.target.type === 'range') return;
     if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
       if (this.isOpen('reader')) this.turn(e.code === 'ArrowLeft' ? -1 : 1);
       return;
@@ -184,7 +221,7 @@ export class Ui {
     e.preventDefault();
   }
 
-  private item(label: string, on: () => void, cls = ''): HTMLButtonElement {
+  item(label: string, on: () => void, cls = ''): HTMLButtonElement {
     const b = btn(
       label,
       () => {
@@ -222,6 +259,7 @@ export class Ui {
       m.append(this.item(UI.continue, () => k.resumeSave(), 'first'), this.item(UI.restart, () => this.confirm(() => k.restart())));
     } else m.append(this.item(mode === 'finished' ? UI.again : UI.start, () => k.start(), 'first'));
     m.append(
+      ...this.extraTitle(),
       this.item(UI.controls, () => this.controls()),
       this.item(UI.settings, () => this.openSettings()),
     );
@@ -245,9 +283,9 @@ export class Ui {
       this.item(UI.settings, () => this.openSettings()),
       this.item(UI.controls, () => this.controls()),
       this.canFullscreen && this.item(document.fullscreenElement ? UI.exitFullscreen : UI.fullscreen, () => k.fullscreen(), 'fs'),
-      this.item(UI.quit, () => k.quit()),
+      this.item(this.crewed ? CREW.leave : UI.quit, () => k.quit()),
     );
-    p.replaceChildren(h('div', 'in', h('h2', '', UI.paused), menu));
+    p.replaceChildren(h('div', 'in', h('h2', '', UI.paused), ...this.extraPause(), menu));
     this.open('pause');
   }
 
@@ -259,8 +297,8 @@ export class Ui {
     for (const b of this.root.querySelectorAll('.fs')) b.textContent = document.fullscreenElement ? UI.exitFullscreen : UI.fullscreen;
   }
 
-  private head(title: string): HTMLElement {
-    return h('div', 'head', h('h2', '', title), h('div', 'menu', this.item(UI.back, () => this.back())));
+  head(title: string, exit = UI.back, on: () => void = () => void this.back()): HTMLElement {
+    return h('div', 'head', h('h2', '', title), h('div', 'menu', this.item(exit, on)));
   }
 
   private confirm(yes: () => void): void {
@@ -463,8 +501,9 @@ export class Ui {
 
   // ———— 黑场 ————
 
-  loading(on: boolean, amount = 0): void {
+  loading(on: boolean, amount = 0, text = UI.loading): void {
     this.show('load', on);
+    if (this.loadText.textContent !== text) this.loadText.textContent = text;
     this.loadBar.style.transform = `scaleX(${amount})`;
   }
 
@@ -476,7 +515,26 @@ export class Ui {
     this.closeAll();
   }
 
-  end(): void {
+  /** 跟着同伴走的名字 */
+  setTags(list: readonly Tag[]): void {
+    for (const [slot, e] of this.tags) if (!list.some((t) => t.slot === slot)) e.style.opacity = '0';
+    for (const t of list) {
+      let e = this.tags.get(t.slot);
+      if (!e) {
+        e = h('div', 'tag', h('i'), h('span'));
+        this.tags.set(t.slot, e);
+        this.hud.prepend(e);
+      }
+      const s = e.lastElementChild!;
+      if (s.textContent !== t.name) s.textContent = t.name;
+      e.style.setProperty('--c', t.color);
+      e.style.opacity = t.alpha.toFixed(2);
+      e.style.transform = `translate(-50%, -100%) translate(${(t.x * 100).toFixed(2)}cqw, ${(t.y * 100).toFixed(2)}cqh)`;
+    }
+  }
+
+  /** crew：联机的结尾，房主能再开一局，别人等着 */
+  end(crew: 'host' | 'guest' | null = null): void {
     this.closeAll();
     this.hudOn(false);
     const p = this.panels.get('end')!;
@@ -486,7 +544,13 @@ export class Ui {
         '',
         ...END.lines.map((t) => h('p', '', t)),
         h('small', '', END.note),
-        h('div', 'menu', this.item(UI.again, () => this.hooks.start(), 'first'), this.item(UI.quit, () => this.hooks.quit())),
+        crew === 'guest' && h('small', '', CREW.endGuest),
+        h(
+          'div',
+          'menu',
+          crew !== 'guest' && this.item(crew ? CREW.endHost : UI.again, () => this.hooks.start(), 'first'),
+          this.item(crew ? CREW.leave : UI.quit, () => this.hooks.quit()),
+        ),
       ),
     );
     this.open('end');

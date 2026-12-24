@@ -5,7 +5,7 @@
 import { clamp } from '../core/math';
 import type { SimInput } from '../sim/sim';
 
-export type Command = 'pause' | 'papers' | 'mute' | 'skipDown' | 'skipUp';
+export type Command = 'pause' | 'papers' | 'mute' | 'skipDown' | 'skipUp' | 'knock';
 
 export interface TouchPads {
   stick: HTMLElement;
@@ -32,6 +32,9 @@ export class Input {
   active = false;
   /** 锁不了鼠标时退回到按住拖动来看 */
   dragLook = false;
+  /** 等玩家点一下画面，好把鼠标锁上 */
+  asking = false;
+  onAsk: () => void = () => {};
   /** 最近一次用的是触摸还是键鼠，提示文字跟着变 */
   touch: boolean;
   onCommand: (c: Command) => void = () => {};
@@ -146,11 +149,14 @@ export class Input {
   private readonly onKey = (e: KeyboardEvent): void => {
     if (e.isComposing || e.metaKey || e.altKey) return;
     const c = e.code;
+    // 正在填名字、房间号
+    if (c !== 'Escape' && (e.target instanceof HTMLTextAreaElement || (e.target instanceof HTMLInputElement && e.target.type !== 'range'))) return;
     if (this.touch && !e.repeat && /^(Key|Arrow|Shift|Space|Tab)/.test(c)) this.setTouch(false);
     if (!e.repeat) {
       if (c === 'KeyM' && !(e.target instanceof HTMLInputElement)) this.onCommand('mute');
       if (c === 'Escape' || c === 'KeyP') this.onCommand('pause');
       if (c === 'Tab' && this.active) this.onCommand('papers');
+      if (c === 'KeyT' && this.active) this.onCommand('knock');
       if (c === 'Space' && this.active) this.onCommand('skipDown');
     }
     if (!this.active) return;
@@ -186,6 +192,7 @@ export class Input {
     else if (e.pointerType === 'mouse') this.setTouch(false);
     if (!this.active) return;
     if (e.pointerType === 'mouse') {
+      if (this.asking) return this.onAsk();
       if (this.dragLook) {
         // 拖动模式：左键转头，右键粉笔
         if (e.button === 0) this.mouseLook = true;

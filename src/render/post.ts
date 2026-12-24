@@ -6,7 +6,7 @@
  */
 import { DepthTexture, HalfFloatType, LinearFilter, Matrix4, NearestFilter, RGBAFormat, UnsignedIntType, Vector2, Vector3, WebGLRenderTarget, type IUniform, type PerspectiveCamera, type Texture, type WebGLRenderer } from 'three';
 import { LIGHT, NOISE } from './glsl';
-import type { Uniforms } from './materials';
+import { crewDefines, type Uniforms } from './materials';
 import { Pass } from './pass';
 
 export interface PostState {
@@ -188,6 +188,13 @@ void main(){
     // 手电的光柱
     vec3 fl=p-uFlashPos; float fd=length(fl); float an=acos(clamp(dot(fl/max(fd,.01),uFlashDir),-1.,1.));
     e+=uFlashColor*(exp(-an*an*85.)*.55+smoothstep(.36,.2,an)*.13)/(.7+fd*fd*.17)*smoothstep(.1,.7,fd)*.62;
+#ifdef CREW
+    for(int j=0;j<uMateN;j++){
+      vec3 ml=p-uMatePos[j].xyz; float md=length(ml); float mc=dot(ml/max(md,.01),uMateDir[j].xyz); if(mc<.9) continue;
+      float ma=acos(min(mc,1.)); float mo=mateOpen(j,ml.xz,length(ml.xz)); if(mo<=0.) continue;
+      e+=MATE_TINT*uMatePos[j].w*mo*(exp(-ma*ma*85.)*.55+smoothstep(.36,.2,ma)*.13)/(.7+md*md*.17)*smoothstep(.1,.7,md)*.62;
+    }
+#endif
     s+=e*dust*dt*exp(-t*.036);
   }
   // —— 接触阴影 ——
@@ -206,7 +213,7 @@ void main(){
   o=vec4(s*vec3(.026,.0245,.0215),ao);
 }`,
       { ...shared, ...depth, uSize: { value: new Vector2() }, uAspect: { value: 1 }, uTanF: { value: 1 } },
-      { STEPS: low ? 9 : 18, TAPS: low ? 6 : 12 },
+      { STEPS: low ? 9 : 18, TAPS: low ? 6 : 12, ...crewDefines(shared) },
     );
     this.smooth = new Pass(
       /* glsl */ `${DEPTH}
@@ -258,7 +265,7 @@ void main(){
   o=vec4(col,c.a);
 }`,
       { ...shared, ...depth, uScene: { value: null }, uAir: { value: null }, uVP: { value: this.vp }, uSize: { value: new Vector2() } },
-      low ? {} : { REFLECT: 1 },
+      { ...(low ? {} : { REFLECT: 1 }), ...crewDefines(shared) },
     );
     this.fresh = true;
   }
