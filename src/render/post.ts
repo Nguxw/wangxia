@@ -239,8 +239,10 @@ void main(){
         if(roof){ if(abs(zq-zs)<.25+zq*.04){ vec2 e=smoothstep(0.,.1,min(u,1.-u)); vec2 w2=.0022*vec2(1.,1.6); hit=vec3(0.); for(int k=0;k<4;k++) hit+=min(texture(uScene,u+(vec2(k&1,k>>1)-.5)*w2).rgb,vec3(14.))*.25; ok=e.x*e.y; } break; }
         if(zq>zs-.02&&zq<zs+.35+zq*.06){ vec2 e=smoothstep(0.,.12,min(u,1.-u)); hit=min(texture(uScene,u).rgb,vec3(9.)); ok=e.x*e.y; break; }
       }
+      // 反光是后加的，它挡在前面的地方要扣掉
+      float infront=1.; if(uEater.w>0.){ vec2 a=uCam.xz-uEater.xy; float bb=max(dot(dir.xz,dir.xz),1e-4); float tm=-dot(a,dir.xz)/bb; if(tm>0.&&tm<len) infront=smoothstep(.16,.62,length(a+dir.xz*tm)); }
       float fr=.045+.75*pow(1.-max(-dir.y,0.),4.5); vec3 back=uBounceTint*bounceAt(clamp(P.xz/uGridDim.z,vec2(.5),uGridDim.xy-.5))*.35;
-      col=col*(1.-.45*wet)+mix(back,hit,ok)*(fr*1.25+.02)*wet*eaterDark(P);
+      col=col*(1.-.45*wet)+mix(back,hit,ok)*(fr*1.25+.02)*wet*eaterDark(P)*infront;
     }
   }
 #endif

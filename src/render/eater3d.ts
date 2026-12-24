@@ -17,6 +17,8 @@ export interface EaterPose {
   steps: number;
   /** 0..1，刚落脚的那一下 */
   jolt: number;
+  /** 0..1，抓到你时俯下身来看 */
+  stoop: number;
 }
 
 export interface EntityLook {
@@ -79,7 +81,7 @@ void main(){
   update(p: EaterPose, _cam: Camera, camPos: Vector3): void {
     this.object.visible = p.visible;
     if (!p.visible) return;
-    this.object.position.set(p.x, 0, p.z);
+    this.object.position.set(p.x, -0.36 * p.stoop, p.z);
     this.object.rotation.y = Math.atan2(camPos.x - p.x, camPos.z - p.z);
     this.mat.uniforms.uPose!.value = p.steps % 997;
     this.mat.uniforms.uJolt!.value = p.jolt;

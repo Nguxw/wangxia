@@ -116,6 +116,13 @@ export class View {
     return () => grid.bake(this.renderer, batch);
   }
 
+  /** 加载时就把所有着色器编译好，免得它第一次出现时卡住 */
+  warm(): void {
+    this.renderer.setRenderTarget(this.post.scene);
+    this.renderer.compile(this.scene, this.camera);
+    this.renderer.setRenderTarget(null);
+  }
+
   unload(): void {
     this.grid?.dispose();
     this.world?.dispose();
@@ -185,10 +192,10 @@ export class View {
     const pitch = look.pitch * (1 - look.back * 0.8) + hy + jx + Math.sin(t * 2.6) * 0.006 * tired + Math.cos(this.bob * 2) * this.bobAmp * 0.12;
     this.roll = damp(this.roll, Math.sin(this.bob) * this.bobAmp * 0.2, 12, dt);
     const caught = sim.phase === 'blackout' ? sim.t : -1;
-    if (caught >= 0) this.roll += smoothstep(0, 0.6, caught) * 0.25;
+    if (caught >= 0) this.roll += smoothstep(0.35, 1.2, caught) * 0.09;
     const rx = Math.cos(look.yaw);
     const rz = -Math.sin(look.yaw);
-    cam.position.set(alpha.x + rx * side, alpha.eye + down - (caught >= 0 ? smoothstep(0.1, 0.7, caught) * 0.8 : 0) + jx * 1.5, alpha.z + rz * side);
+    cam.position.set(alpha.x + rx * side, alpha.eye + down - (caught >= 0 ? smoothstep(0.3, 1.2, caught) * 0.3 : 0) + jx * 1.5, alpha.z + rz * side);
     cam.rotation.set(pitch, yaw, this.roll, 'YXZ');
     // 竖屏时把视角放宽，不然什么都看不见
     const vfov = cam.aspect < 1 ? FOV + 14 : cam.aspect < 1.4 ? FOV + 6 : FOV;
@@ -242,8 +249,8 @@ export class View {
       this.jolt = 1;
     }
     this.jolt = Math.max(0, this.jolt - dt * 5);
-    this.dark.set(e.x, e.z, 3.4, damp(this.dark.w, e.present ? 0.93 : 0, 9, dt));
-    if (e.present && this.dark.w < 0.5) this.dark.w = 0.5;
+    this.dark.set(e.x, e.z, 3.4, damp(this.dark.w, !e.present ? 0 : caught >= 0 ? 0.45 : 0.93, 9, dt));
+    if (e.present && this.dark.w < 0.45) this.dark.w = 0.45;
     (u.uEater!.value as Vector4).copy(this.dark);
 
     // —— 灯 ——
@@ -259,7 +266,7 @@ export class View {
     this.props!.update(dt, { taken: sim.progress.items, fuseIn: sim.progress.fuseIn, power: sim.progress.power });
     for (const k of this.lifts) k.update(t);
     this.chalk!.sync(sim.chalk);
-    this.eater!.update({ visible: e.present, x: e.x, z: e.z, steps: e.steps, jolt: this.jolt }, cam, cam.position, t);
+    this.eater!.update({ visible: e.present, x: e.x, z: e.z, steps: e.steps, jolt: this.jolt, stoop: caught >= 0 ? smoothstep(0.05, 0.6, caught) : 0 }, cam, cam.position, t);
 
     const r = this.renderer;
     r.setRenderTarget(this.post.scene);

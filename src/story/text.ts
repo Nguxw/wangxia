@@ -113,7 +113,7 @@ export const UI = {
   page: '第 {n} 张',
   closeNote: '收起来',
   sheetLabel: '看维保单',
-  touch: { use: '用', light: '手电', chalk: '粉笔', crouch: '蹲', back: '回头', pause: '停' },
+  touch: { use: '用', light: '手电', chalk: '粉笔', crouch: '蹲', back: '回头', pause: '停', papers: '单' },
 };
 
 /** 按键说明：键位、做什么 */
@@ -125,6 +125,7 @@ export const KEYS: [string, string][] = [
   ['E', '拿、按、看'],
   ['F', '手电'],
   ['左键', '粉笔：点一下画箭头，按住随便画'],
+  ['右键', '也是手电'],
   ['Q', '回头看'],
   ['Tab', '翻看字条'],
   ['M', '静音'],
@@ -136,6 +137,7 @@ export const TOUCH_KEYS: [string, string][] = [
   ['右边拖动', '看'],
   ['粉笔', '点一下画箭头，按住再拖动就是画线'],
   ['回头', '按住看身后'],
+  ['单', '翻看字条'],
 ];
 
 /** 第一次用到时才出现的提示 */

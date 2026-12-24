@@ -204,6 +204,8 @@ export class LampEater {
       this.searching += dt;
       if (this.searching > 16) return this.giveUp(p, this.cell, 9);
     }
+    // 送电之后：退开只是给你一个空当，缓过来就接着追
+    if (this.relentless && this.calm === 0 && this.exposed(p) && this.path(p.cell, p).length > 0) return this.startChase(p.cell, 0.9);
     if (sees || hears) {
       this.lastSeen = p.cell;
       let rate = sees ? 0.35 + 1.9 * clamp01(1 - d / EATER.sightLit) ** 1.3 : 0.45;
@@ -326,7 +328,8 @@ export class LampEater {
     this.calm = calm;
     this.alert = 0;
     this.setState('wander');
-    this.goal = this.awayFrom(from, p);
+    const near = this.relentless ? this.around(from, 4, 6, p) : -1;
+    this.goal = near >= 0 ? near : this.awayFrom(from, p);
   }
 
   private around(center: number, min: number, max: number, p: PlayerView): number {
@@ -354,7 +357,8 @@ export class LampEater {
       case 'search':
         return 1.25;
       default:
-        return 2.3;
+        // 送电之后它退开的那几步也快
+        return this.relentless ? 1 : 2.3;
     }
   }
 }

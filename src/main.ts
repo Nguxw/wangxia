@@ -1,28 +1,29 @@
-import { Level1Sim, idleInput } from './sim/sim';
-import { View } from './render/view';
-
+import { Game } from './game';
+import { UI } from './story/text';
 import { loadFonts } from './ui/fonts';
-await loadFonts();
-const canvas = document.createElement('canvas');
-canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%';
-document.body.style.margin = '0';
-document.body.append(canvas);
-const view = new View(canvas, { tape: 2, quality: 'high', touch: false });
-const sim = new Level1Sim(20081114);
-const bake = view.load(sim);
-while (bake() < 1);
-view.fade = 0;
-Object.assign(window, { sim, view, idleInput });
-let yaw = 0;
-let pitch = 0;
-Object.assign(window, {
-  shot(x: number, z: number, y: number, p: number, secs = 0.5) {
-    sim.player.x = x;
-    sim.player.z = z;
-    yaw = y;
-    pitch = p;
-    view.resize(innerWidth, innerHeight, devicePixelRatio);
-    for (let t = 0; t < secs; t += 1 / 30) view.render(sim, { yaw, pitch, back: 0 }, { x: sim.player.x, z: sim.player.z, eye: sim.player.eye }, 1 / 30);
-    return view.drawInfo;
-  },
-});
+import './ui/style.css';
+
+const host = document.getElementById('app')!;
+
+function sorry(): void {
+  host.innerHTML = '';
+  const p = document.createElement('p');
+  p.textContent = UI.noWebgl;
+  p.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:24px;text-align:center;line-height:1.8';
+  host.append(p);
+}
+
+// 字体慢也不挡着进游戏，但屏幕上的字要用它画，先等一小会儿
+await Promise.race([loadFonts(), new Promise((r) => setTimeout(r, 2500))]);
+
+if (!document.createElement('canvas').getContext('webgl2')) sorry();
+else {
+  try {
+    const game = new Game(host).listen();
+    // 自动化试玩用：地址后面加 ?debug 才有
+    if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { __wx: game });
+  } catch (e) {
+    console.error(e);
+    sorry();
+  }
+}

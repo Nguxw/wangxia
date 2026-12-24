@@ -64,6 +64,7 @@ export type SimEvent =
   | { type: 'step'; running: boolean; crouching: boolean; surface: 'carpet' | 'metal' }
   | { type: 'say'; id: SayId }
   | { type: 'note'; id: string; first: boolean }
+  | { type: 'sheet' }
   | { type: 'pickup'; kind: 'battery' | 'fuse' }
   | { type: 'light'; on: boolean }
   | { type: 'button'; where: 'cab' | 'call'; ok: boolean }
@@ -113,7 +114,7 @@ export const freshProgress = (): Progress => ({
   played: 0,
 });
 
-export type FocusId = 'panel' | 'call' | 'breaker' | `note:${string}` | `item:${string}`;
+export type FocusId = 'panel' | 'sheet' | 'call' | 'breaker' | `note:${string}` | `item:${string}`;
 
 export interface Focus {
   id: FocusId;
@@ -150,12 +151,13 @@ export class Level1Sim {
   private readonly distToLobby: Int16Array;
   private stroke: Stroke | null = null;
   private chalkHeld = 0;
-  private lastInteract = 0;
+  private lastInteract = 1;
   private introStep = 0;
   private quiet = 0;
   private pressure = 0;
   private callTimer = -1;
   private chaseDelay = -1;
+  private stuck = 0;
   private lowWarned = false;
   private view: PlayerView = { x: 0, z: 0, cell: 0, flashlight: false, running: false, moving: false, crouching: false };
 
@@ -197,7 +199,7 @@ export class Level1Sim {
   }
 
   private putInCab(): void {
-    const p = this.arrival.frame.world(0, 1.25);
+    const p = this.arrival.frame.world(0, 1.6);
     this.player.x = p.x;
     this.player.z = p.z;
     this.player.vx = this.player.vz = 0;
@@ -365,12 +367,14 @@ export class Level1Sim {
     if (this.phase === 'intro') {
       const b = this.arrival.frame.world(CAB_PANEL.x, CAB_PANEL.z);
       consider('panel', this.introStep === 0 ? '按「1」' : '按按钮', b.x, CAB_PANEL.y, b.z, 1.7, 0.72);
+      this.considerSheet(consider);
       return best;
     }
     if (this.phase !== 'play') return null;
     if (this.arrival.inside(p.x, p.z)) {
       const b = this.arrival.frame.world(CAB_PANEL.x, CAB_PANEL.z);
       consider('panel', '按「▼」', b.x, CAB_PANEL.y, b.z, 1.6, 0.72);
+      this.considerSheet(consider);
     }
     if (this.exit.inside(p.x, p.z)) {
       const b = this.exit.frame.world(CAB_PANEL.x, CAB_PANEL.z);
@@ -387,8 +391,17 @@ export class Level1Sim {
     return best;
   }
 
+  private considerSheet(consider: (id: FocusId, label: string, x: number, y: number, z: number, reach: number, minDot: number) => void): void {
+    const b = this.arrival.frame.world(CAB_SHEET.x, CAB_SHEET.z);
+    consider('sheet', '看维保单', b.x, CAB_SHEET.y, b.z, 1.7, 0.8);
+  }
+
   private use(id: FocusId): void {
     const pr = this.progress;
+    if (id === 'sheet') {
+      this.events.push({ type: 'sheet' });
+      return;
+    }
     if (id === 'panel') {
       if (this.phase === 'intro') {
         this.events.push({ type: 'button', where: 'cab', ok: this.introStep === 0 });
@@ -617,9 +630,20 @@ export class Level1Sim {
         const from = this.chaseSpawn(cell);
         e.relentless = true;
         e.place(from, 'wander', 0.9);
-        e.startChase(cell, 1.5);
+        e.startChase(cell, 1.7);
       }
       return;
+    }
+
+    if (e.relentless && this.lamps.lit(cell) && this.plan.zone[cell] !== 3) {
+      // 被坏灯隔住了：别让最后这段路白跑，从你身后另一处亮着的地方接着来
+      this.stuck = e.state === 'chase' ? 0 : this.stuck + dt;
+      if (this.stuck > 5.5) {
+        this.stuck = 0;
+        e.place(this.chaseSpawn(cell), 'wander', 0.9);
+        e.startChase(cell, 1.1);
+        return;
+      }
     }
 
     if (!pr.omen) {
@@ -726,10 +750,11 @@ export class Level1Sim {
     let best = -1;
     let score = -Infinity;
     for (let i = 0; i < f.length; i++) {
-      if (f[i]! < 5 || f[i]! > 9 || onWay.has(i) || !this.lamps.lit(i)) continue;
+      if (f[i]! < 7 || f[i]! > 11 || onWay.has(i) || !this.lamps.lit(i)) continue;
       const behind = this.distToLobby[i]! - mine;
       if (behind < 1) continue;
-      const s = behind * 1.2 - Math.abs(f[i]! - 6) + this.rng.next() * 1.5;
+      const seen = this.plan.occ.clear(this.player.x, this.player.z, g.centerX(i), g.centerZ(i)) ? 3 : 0;
+      const s = behind * 1.2 - Math.abs(f[i]! - 8) - seen + this.rng.next() * 1.5;
       if (s > score) {
         score = s;
         best = i;
@@ -815,6 +840,8 @@ export class Level1Sim {
 
 /** 轿厢按钮面板的局部坐标（和模型一致） */
 export const CAB_PANEL = { x: 0.86, y: 1.18, z: 0.62 };
+/** 来时那部轿厢里，贴在侧壁上的维保单 */
+export const CAB_SHEET = { x: 0.86, y: 1.42, z: 1.32 };
 /** 梯厅呼梯按钮的局部坐标 */
 export const CALL_BUTTON = { x: -0.9, y: 1.15, z: -0.1 };
 
