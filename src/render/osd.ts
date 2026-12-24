@@ -22,10 +22,16 @@ export class Osd {
     this.texture.generateMipmaps = false;
   }
 
+  /** 逻辑高度：横屏固定 288 线，竖屏按宽度算，字才不会占满屏幕 */
+  private lines = H;
+
   resize(aspect: number): void {
-    const w = Math.round(H * aspect) * K;
-    if (w === this.canvas.width) return;
+    this.lines = Math.max(H, Math.round(320 / aspect));
+    const w = Math.round(this.lines * aspect) * K;
+    const h = this.lines * K;
+    if (w === this.canvas.width && h === this.canvas.height) return;
     this.canvas.width = w;
+    this.canvas.height = h;
     this.key = '';
     this.texture.dispose();
   }
@@ -40,6 +46,7 @@ export class Osd {
     this.key = key;
     const c = this.ctx;
     const W = this.canvas.width / K;
+    const H = this.lines;
     c.setTransform(K, 0, 0, K, 0, 0);
     c.clearRect(0, 0, W, H);
     if (this.visible) {

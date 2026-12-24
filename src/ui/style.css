@@ -16,7 +16,7 @@ html, body {
 #app > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
 .ui { position: absolute; inset: 0; pointer-events: none; }
 .ui [hidden] { display: none !important; }
-button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+button { touch-action: manipulation; font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 
 /* —— 整屏的面板 —— */
 .panel { position: absolute; inset: 0; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .45s, visibility 0s .45s; }
@@ -140,7 +140,14 @@ kbd { display: inline-block; min-width: 24px; height: 24px; line-height: 23px; p
 .form table { width: 100%; border-collapse: collapse; }
 .form td { border: 1px solid rgba(38,37,31,.7); padding: .38em .65em; vertical-align: top; }
 .form td:first-child { white-space: nowrap; }
-.form .tick { width: 3em; text-align: center; font-family: 'WxHand', cursive; font-size: 1.25em; color: #23303f; }
+.form .tick { width: 3em; text-align: center; font-family: 'WxHand', cursive; font-size: 1.25em; line-height: 1; color: #23303f; }
+@container (max-height: 460px) {
+  .page { padding-top: 12px; padding-bottom: 6px; }
+  .form { font-size: clamp(11.5px, 3.5cqh, 15px); line-height: 1.4; }
+  .form h3 { margin-bottom: .35em; font-size: 1.3em; }
+  .form td { padding: .16em .65em; }
+  .pager { margin-top: 2px; }
+}
 .pager { position: relative; display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font: 14px var(--sans); color: rgba(38,37,31,.72); }
 .pager button { min-width: 44px; min-height: 40px; }
 .pager button:hover { color: #000; }
