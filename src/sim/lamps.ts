@@ -3,7 +3,12 @@ import type { LevelPlan } from './level';
 
 export const BLINK_TIME = 0.34;
 
+/** 联机时房主那边灯上发生的事，照原样在别人那边再来一遍 */
+export type LampOp = ['t', number, number] | ['b', number, number, number, number] | ['l', number, number] | ['p', number, number, number] | ['r'];
+
 export class Lamps {
+  /** 单人是空的 */
+  log: LampOp[] | null = null;
   /** 当前亮度 0..1（已乘每盏灯自己的 power） */
   readonly level: Float32Array;
   /** 被灭的灯恢复的时刻；0 表示没有被灭 */
@@ -43,11 +48,14 @@ export class Lamps {
   /** 灭掉一盏，直到指定时长之后才重新亮 */
   take(cell: number, seconds: number): void {
     const l = this.plan.lampAt[cell]!;
-    if (l >= 0) this.takenUntil[l] = this.time + seconds;
+    if (l < 0) return;
+    this.takenUntil[l] = this.time + seconds;
+    this.log?.push(['t', cell, seconds]);
   }
 
   /** 以某点为中心整片闪一下 */
   blink(cx: number, cz: number, radius: number, amp = 1): void {
+    this.log?.push(['b', cx, cz, radius, amp]);
     const { lamps } = this.plan;
     for (let i = 0; i < lamps.length; i++) {
       const d = Math.hypot(lamps[i]!.x - cx, lamps[i]!.z - cz);
@@ -62,10 +70,12 @@ export class Lamps {
     if (l < 0) return;
     this.blinkFrom[l] = this.time;
     this.blinkAmp[l] = amp;
+    this.log?.push(['l', cell, amp]);
   }
 
   /** 给一片没电的灯送电，从某点开始一圈一圈亮过去。返回每盏灯的点亮时刻 */
   powerOn(cx: number, cz: number, metersPerSecond: number): { cell: number; at: number }[] {
+    this.log?.push(['p', cx, cz, metersPerSecond]);
     const out: { cell: number; at: number }[] = [];
     this.plan.lamps.forEach((lamp, i) => {
       if (lamp.status !== 'unpowered') return;
@@ -81,6 +91,31 @@ export class Lamps {
   restore(): void {
     this.takenUntil.fill(0);
     this.blinkFrom.fill(-99);
+    this.log?.push(['r']);
+  }
+
+  apply(op: LampOp): void {
+    if (op[0] === 't') this.take(op[1], op[2]);
+    else if (op[0] === 'b') this.blink(op[1], op[2], op[3], op[4]);
+    else if (op[0] === 'l') this.blinkLamp(op[1], op[2]);
+    else if (op[0] === 'p') this.powerOn(op[1], op[2], op[3]);
+    else this.restore();
+  }
+
+  /** 还灭着的灯：灯的下标、还要灭几秒 */
+  dump(): [number, number][] {
+    const out: [number, number][] = [];
+    this.takenUntil.forEach((t, i) => t > this.time && out.push([i, Math.round((t - this.time) * 100) / 100]));
+    return out;
+  }
+
+  /** 中途进来的人：对上时间，还灭着的接着灭 */
+  load(time: number, taken: readonly [number, number][]): void {
+    this.time = time;
+    this.takenUntil.fill(0);
+    this.blinkFrom.fill(-99);
+    this.igniteAt.fill(-99);
+    for (const [i, s] of taken) if (i >= 0 && i < this.takenUntil.length) this.takenUntil[i] = time + s;
   }
 
   update(dt: number): void {

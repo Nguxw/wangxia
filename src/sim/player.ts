@@ -75,6 +75,9 @@ function push(p: { x: number; z: number }, r: number, s: Solid): boolean {
   return true;
 }
 
+/** 走路用到的全部状态。联机时房主按这个纠正对方的预测 */
+export type PlayerState = [x: number, z: number, vx: number, vz: number, stamina: number, exhausted: number, rest: number, crouch: number, stride: number];
+
 export class Player {
   x = 0;
   z = 0;
@@ -93,6 +96,19 @@ export class Player {
 
   get speed(): number {
     return Math.hypot(this.vx, this.vz);
+  }
+
+  save(): PlayerState {
+    return [this.x, this.z, this.vx, this.vz, this.stamina, this.exhausted ? 1 : 0, this.rest, this.crouch, this.stride];
+  }
+
+  load(s: PlayerState): void {
+    [this.x, this.z, this.vx, this.vz, this.stamina] = s;
+    this.exhausted = s[5] > 0;
+    this.rest = s[6];
+    this.crouch = s[7];
+    this.stride = s[8];
+    this.eye = PLAYER.eye + (PLAYER.eyeCrouch - PLAYER.eye) * this.crouch;
   }
 
   /** 返回这一步有没有踩出脚步声 */

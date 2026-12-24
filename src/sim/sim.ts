@@ -6,14 +6,16 @@ import { Rng } from '../core/rng';
 import { clamp, damp } from '../core/math';
 import { ChalkBook, type WallHit } from './chalk';
 import { EATER, LampEater, type EaterEvent, type PlayerView } from './eater';
-import { CAB_PANEL, CAB_SHEET, CALL_BUTTON, findFocus, type Focus, type FocusId, type FocusWorld } from './focus';
+import { CAB_PANEL, CAB_SHEET, CALL_BUTTON, findFocus, type Focus, type FocusId } from './focus';
 import { distanceField, findPath, passable } from './grid';
 import { ChalkHand } from './hand';
 import { Lamps } from './lamps';
 import type { LevelPlan } from './level';
+import { stepLight } from './light';
 import { buildLevel1 } from './level1';
 import { Lift, cabSolids } from './lift';
 import { Collider, PLAYER, Player } from './player';
+import type { Mate, Stage } from './stage';
 
 export type Phase = 'intro' | 'play' | 'blackout' | 'leaving' | 'done';
 
@@ -62,7 +64,10 @@ export type SayId =
   | 'battery.dead'
   | 'woke';
 
-export type SimEvent =
+/** who：联机时这件事是几号的。没写就是大家的事 */
+export type SimEvent = SimEventBody & { who?: number };
+
+type SimEventBody =
   | EaterEvent
   | { type: 'step'; running: boolean; crouching: boolean; surface: 'carpet' | 'metal' }
   | { type: 'say'; id: SayId }
@@ -81,6 +86,8 @@ export type SimEvent =
   | { type: 'power'; lamps: { cell: number; at: number }[] }
   | { type: 'chalk'; tap: boolean }
   | { type: 'wake'; count: number }
+  /** 敲墙：给同伴听的，它也听得见 */
+  | { type: 'knock'; x: number; z: number }
   | { type: 'checkpoint' }
   | { type: 'levelDone' };
 
@@ -117,7 +124,6 @@ export const freshProgress = (): Progress => ({
   played: 0,
 });
 
-export const LIGHT_SECONDS = 170;
 const BATTERY_REFILL = 0.6;
 
 /** 进到这一层里的一个人 */
@@ -143,32 +149,15 @@ export class Member {
   }
 }
 
-/** 同伴在画面和声音里的样子 */
-export interface Mate {
-  slot: number;
-  name: string;
-  x: number;
-  z: number;
-  yaw: number;
-  pitch: number;
-  /** 0..1 */
-  crouch: number;
-  /** 走过的路程，摆腿和脚步声用 */
-  stride: number;
-  speed: number;
-  running: boolean;
-  light: boolean;
-  /** 被抓了，还没在梯口醒来 */
-  down: boolean;
-  online: boolean;
-}
+const NOBODY: readonly Mate[] = [];
+const STILL = { x: 0, z: 0 };
 
-export class Level1Sim implements FocusWorld {
+export class Level1Sim implements Stage {
   readonly plan: LevelPlan;
   readonly lamps: Lamps;
   readonly eater: LampEater;
   /** 坐在这台机器前面的人 */
-  readonly me: Member;
+  me: Member;
   readonly collider: Collider;
   readonly arrival: Lift;
   readonly exit: Lift;
@@ -275,7 +264,16 @@ export class Level1Sim implements FocusWorld {
   get hunted(): boolean {
     return true;
   }
-  readonly mates: readonly Mate[] = [];
+  /** 我是几号 */
+  get slot(): number {
+    return this.me.slot;
+  }
+  get nudge(): { x: number; z: number } {
+    return STILL;
+  }
+  get mates(): readonly Mate[] {
+    return NOBODY;
+  }
 
   get playerCell(): number {
     return this.cellOf(this.me);
@@ -355,7 +353,7 @@ export class Level1Sim implements FocusWorld {
         },
         m,
       );
-    this.stepFlashlight(m, dt, input.toggleLight);
+    stepLight(m, dt, input.toggleLight, (e) => this.emit(e, m));
     m.focus = findFocus(this, m.player, input.yaw, input.pitch);
     m.lastInteract += dt;
     if (input.interact && m.focus && m.lastInteract > 0.35) {
@@ -364,28 +362,6 @@ export class Level1Sim implements FocusWorld {
     }
     const drew = m.hand.step(dt, this.chalk, m.player, input.yaw, input.pitch, input.chalk && this.phase !== 'leaving');
     if (drew) this.emit({ type: 'chalk', tap: drew === 'tap' }, m);
-  }
-
-  protected stepFlashlight(m: Member, dt: number, toggle: boolean): void {
-    const { kit } = m;
-    if (toggle) {
-      if (!m.flashlight && kit.battery <= 0) this.say('battery.dead', m);
-      else {
-        m.flashlight = !m.flashlight;
-        this.emit({ type: 'light', on: m.flashlight }, m);
-      }
-    }
-    if (!m.flashlight) return;
-    kit.battery = Math.max(0, kit.battery - dt / LIGHT_SECONDS);
-    if (kit.battery < 0.18 && !m.lowWarned) {
-      m.lowWarned = true;
-      this.say('battery.low', m);
-    }
-    if (kit.battery === 0) {
-      m.flashlight = false;
-      this.emit({ type: 'light', on: false }, m);
-      this.say('battery.dead', m);
-    }
   }
 
   aimWall(yaw: number, pitch: number): WallHit | null {
@@ -452,7 +428,7 @@ export class Level1Sim implements FocusWorld {
         this.emit({ type: 'fuseIn' }, m);
         this.say('breaker.fused', m);
         this.emit({ type: 'checkpoint' });
-      } else this.powerOn();
+      } else this.powerOn(m);
     } else if (id.startsWith('note:')) {
       const n = id.slice(5);
       const first = !pr.notes.includes(n);
@@ -475,7 +451,7 @@ export class Level1Sim implements FocusWorld {
     }
   }
 
-  protected powerOn(): void {
+  protected powerOn(_m?: Member): void {
     const box = this.plan.props.find((q) => q.kind === 'breaker')!;
     this.progress.power = true;
     this.sincePower = 0;
@@ -491,7 +467,7 @@ export class Level1Sim implements FocusWorld {
 
   // ———— 电梯 ————
 
-  private stepLifts(dt: number): void {
+  protected stepLifts(dt: number): void {
     this.arrival.update(dt);
     if (this.callTimer >= 0) {
       this.callTimer -= dt;
@@ -757,14 +733,20 @@ export class Level1Sim implements FocusWorld {
     return this.plan.occ.clear(this.player.x, this.player.z, x, z);
   }
 
+  /** 离别的同伴太近，它不该从那儿冒出来 */
+  protected crowded(_cell: number): boolean {
+    return false;
+  }
+
   /** 离玩家若干格、看不见的亮格子 */
-  protected wanderSpot(from: number, min: number, max: number): number {
+  protected wanderSpot(from: number, min: number, max: number, walking = false): number {
     const g = this.plan.grid;
     const f = distanceField(g, from);
     const list: number[] = [];
     for (let i = 0; i < f.length; i++) {
       if (f[i]! < min || f[i]! > max || !this.lamps.lit(i)) continue;
       if (this.distFromStart[i]! < 4) continue; // 来时的梯口附近留给玩家喘口气
+      if (!walking && this.crowded(i)) continue;
       if (!this.eater.present && this.inSight(g.centerX(i), g.centerZ(i))) continue;
       list.push(i);
     }
@@ -780,7 +762,7 @@ export class Level1Sim implements FocusWorld {
     let best = -1;
     let score = -Infinity;
     for (let i = 0; i < f.length; i++) {
-      if (f[i]! < 7 || f[i]! > 11 || onWay.has(i) || !this.lamps.lit(i)) continue;
+      if (f[i]! < 7 || f[i]! > 11 || onWay.has(i) || !this.lamps.lit(i) || this.crowded(i)) continue;
       const behind = this.distToLobby[i]! - mine;
       if (behind < 1) continue;
       const seen = this.inSight(g.centerX(i), g.centerZ(i)) ? 3 : 0;
@@ -874,4 +856,4 @@ export class Level1Sim implements FocusWorld {
 }
 
 export { CAB_PANEL, CAB_SHEET, CALL_BUTTON, EATER, PLAYER };
-export type { Focus, FocusId };
+export type { Focus, FocusId, Mate, Stage };

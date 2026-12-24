@@ -78,7 +78,7 @@ export class Lift {
     this.applyGate();
   }
 
-  private applyGate(): void {
+  applyGate(): void {
     const open = this.door > 0.62;
     this.gate.y0 = open ? 50 : 0;
     this.gate.y1 = open ? 52 : 2.4;

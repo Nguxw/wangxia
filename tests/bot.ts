@@ -2,7 +2,7 @@
 import { wrapAngle } from '../src/core/math';
 import { Rng } from '../src/core/rng';
 import { CELL, Edge, distanceField, findPath } from '../src/sim/grid';
-import { idleInput, Level1Sim, type SimEvent, type SimInput } from '../src/sim/sim';
+import { idleInput, Level1Sim, type SimEvent, type SimInput, type Stage } from '../src/sim/sim';
 
 export interface BotOptions {
   /** 反应慢多少秒 */
@@ -14,6 +14,8 @@ export interface BotOptions {
   seed: number;
   /** 走路时停下来看的时间比例 */
   dawdle: number;
+  /** 联机时的分工：lift 是先去梯门口等着的那个 */
+  role?: 'lift';
 }
 
 export class Bot {
@@ -28,7 +30,7 @@ export class Bot {
   private readonly rng: Rng;
 
   constructor(
-    readonly sim: Level1Sim,
+    readonly sim: Stage,
     readonly o: BotOptions,
   ) {
     this.rng = new Rng(o.seed, 'bot');
@@ -39,7 +41,7 @@ export class Bot {
     const pr = s.progress;
     const at = (q: { x: number; y: number; z: number }) => ({ cell: s.plan.grid.cellAt(q.x, q.z), ...q });
     const note = (id: string) => at(s.plan.notes.find((n) => n.id === id)!);
-    if (s.phase === 'intro') {
+    if (s.scene === 'intro') {
       const w = s.arrival.frame.world(0.86, 0.62);
       return { cell: s.playerCell, x: w.x, y: 1.18, z: w.z };
     }
@@ -49,6 +51,7 @@ export class Bot {
       return { cell: s.plan.key.lobby + 1, x: w.x, y: 1.15, z: w.z };
     }
     if (!pr.notes.includes('L1-2')) return note('L1-2');
+    if (this.o.role === 'lift' && !pr.power) return { cell: s.plan.key.lobby };
     if (!pr.fuse) return at(s.plan.items.find((i) => i.id === 'fuse')!);
     if (!pr.notes.includes('L1-3')) return note('L1-3');
     if (!pr.power) return at(s.plan.props.find((p) => p.kind === 'breaker')!);
@@ -72,7 +75,7 @@ export class Bot {
     i.toggleLight = false;
     i.forward = i.strafe = 0;
     i.run = i.crouch = false;
-    if (s.phase === 'blackout' || s.phase === 'done') return i;
+    if (s.scene === 'blackout' || s.scene === 'done') return i;
     const g = s.plan.grid;
     const cell = s.playerCell;
     const e = s.eater;
@@ -109,7 +112,7 @@ export class Bot {
       this.repath = 0;
       if (this.detour === cell) this.detour = -1;
       if (!fleeing && this.rng.chance(this.o.dawdle)) this.pause = this.rng.range(0.6, 2);
-      if (this.detour < 0 && s.phase === 'play' && this.rng.chance(this.o.wrongTurn * (fleeing ? 0.5 : 1))) {
+      if (this.detour < 0 && s.scene === 'play' && this.rng.chance(this.o.wrongTurn * (fleeing ? 0.5 : 1))) {
         // 走岔：随便挑个两三格外的地方去看看
         const f = distanceField(g, cell);
         const opts: number[] = [];
@@ -170,18 +173,18 @@ export class Bot {
     i.pitch = 0;
     const last = cell === goal.cell || flat < 1.6;
     if (last && goal.y !== undefined && this.detour < 0) i.pitch = Math.atan2(goal.y - s.player.eye, Math.max(0.2, flat));
-    const pointless = s.focus?.id === 'panel' && ((s.phase === 'intro' && s.t > 3) || (s.phase === 'play' && !s.exit.inside(s.player.x, s.player.z)));
+    const pointless = s.focus?.id === 'panel' && ((s.scene === 'intro' && s.sceneT > 3) || (s.scene === 'play' && !s.exit.inside(s.player.x, s.player.z)));
     const press = s.focus && !pointless && !s.focus.label.startsWith('再看') && this.detour < 0;
     if (press && !(fleeing && dEater < 7 && !s.progress.power)) i.interact = true;
     if (flat > 0.25 && Math.abs(turn) < 1.2) i.forward = 1;
-    if (s.phase === 'intro' || s.phase === 'leaving') i.forward = 0;
+    if (s.scene === 'intro' || s.scene === 'leaving') i.forward = 0;
     i.run = fleeing || (s.progress.power && s.eater.relentless);
     return i;
   }
 }
 
 /** 两格之间的洞口：中心沿墙偏多少，允许偏离中心多少 */
-function opening(s: Level1Sim, a: number, b: number): { offset: number; slack: number } {
+function opening(s: Stage, a: number, b: number): { offset: number; slack: number } {
   const g = s.plan.grid;
   const ax = g.cx(a);
   const ay = g.cy(a);
