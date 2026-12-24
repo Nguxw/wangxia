@@ -112,15 +112,15 @@ void main(){
   // 辉光：近处一圈暖的，远处一层薄的，再加很淡的横向拉丝
   vec3 streak=vec3(0.); for(int i=-3;i<=3;i++){ float k=float(i); streak+=texture(uBloomWide,q+vec2(k*.045,0.)).rgb*exp(-k*k*.18); }
   col=mix(col,bl,.16)+bw*vec3(.10,.086,.058)+streak*vec3(.010,.0105,.011);
-  col*=mix(1.,smoothstep(1.35,.22,length(c*vec2(asp*.66,1.05))),.62);
+  col*=mix(1.,smoothstep(1.35,.22,length(c*vec2(asp*.66,1.05))),.74);
   // 颗粒加在曝光之后、曲线之前，像胶片一样中间调最明显
   vec2 gp=vUv*uDst/max(1.,uDst.y/760.); float gr=(hash12(floor(gp)+fr*vec2(13.7,7.3))+hash12(floor(gp*.61)+fr*vec2(3.1,17.9))-1.);
   col*=1.+gr*(.10+.16*uGain); col+=gr*.0035*(1.+4.*uGain);
-  col=film(max(col,0.)*.92);
+  col=film(max(col,0.)*.98);
   // 调色：暗部偏冷绿，亮部偏象牙白，整体收一点饱和
   float Y=dot(col,vec3(.2126,.7152,.0722)); col=mix(vec3(Y),col,1.04);
-  col*=mix(vec3(.88,1.,.98),vec3(1.03,1.,.95),smoothstep(.02,.45,Y));
-  col=pow(clamp(col,0.,1.),vec3(1./2.2)); col=mix(col,col*col*(3.-2.*col),.22);
+  col*=mix(vec3(.80,1.,1.),vec3(1.04,1.,.93),smoothstep(.015,.4,Y));
+  col=pow(clamp(col,0.,1.),vec3(1./2.2)); col=mix(col,col*col*(3.-2.*col),.48);
   // —— 录像带：颜色糊一点、亮度带一点重影、很淡的扫描线 ——
   if(T>.01){
     vec2 px=vec2(1.7/uSrc.x*(uSrc.y/540.),0.); vec3 l=film(at(q-px)*.92), r=film(at(q+px)*.92); vec3 cm=film(max(col*0.+(at(q-px*2.6)+at(q-px*1.3)+at(q)+at(q+px*1.6))*.25,0.)*.92);
@@ -230,13 +230,13 @@ void main(){
   if(P.y<.012&&P.y>-.05&&len<22.){
     vec4 m=texture(uMacro,P.xz*.043), m2=texture(uMacro,P.xz*.17+.31); float wm=m.b*.8+m2.g*.2; float wet=smoothstep(.585,.66,wm);
     if(wet>.02){
-      vec2 rp=vec2(vnoise(P.xz*7.,4096.),vnoise(P.xz*7.+40.,4096.))-.5; rp+=(vec2(vnoise(P.xz*41.,4096.),vnoise(P.xz*41.+9.,4096.))-.5)*.35*(1.-wet); vec3 N=normalize(vec3(rp.x*.022,1.,rp.y*.022)); vec3 R=reflect(dir,N);
+      vec2 rp=vec2(vnoise(P.xz*7.,4096.),vnoise(P.xz*7.+40.,4096.))-.5; rp+=(vec2(vnoise(P.xz*41.,4096.),vnoise(P.xz*41.+9.,4096.))-.5)*.1*(1.-wet); vec3 N=normalize(vec3(rp.x*.022,1.,rp.y*.022)); vec3 R=reflect(dir,N);
       float n=ign(gl_FragCoord.xy); vec3 hit=vec3(0.); float ok=0.; float st=.12;
       for(int i=0;i<26;i++){
         st*=1.17; vec3 q=P+R*(st+st*.17*n); bool roof=q.y>2.69; if(roof) q=P+R*((2.694-P.y)/max(R.y,.01));
         vec4 s=uVP*vec4(q,1.); vec2 u=s.xy/s.w*.5+.5; if(s.w<=0.||u.x<0.||u.x>1.||u.y<0.||u.y>1.) break;
         float zs=lin(texture(uDepth,u).r); float zq=lin(s.z/s.w*.5+.5);
-        if(roof){ if(abs(zq-zs)<.25+zq*.04){ vec2 e=smoothstep(0.,.1,min(u,1.-u)); vec2 w2=.0022*vec2(1.,1.6); hit=vec3(0.); for(int k=0;k<4;k++) hit+=min(texture(uScene,u+(vec2(k&1,k>>1)-.5)*w2).rgb,vec3(14.))*.25; ok=e.x*e.y; } break; }
+        if(roof){ if(abs(zq-zs)<.25+zq*.04){ vec2 e=smoothstep(0.,.1,min(u,1.-u)); vec2 w2=vec2(.0035,.011); hit=vec3(0.); for(int k=0;k<9;k++) hit+=min(texture(uScene,u+(vec2(k%3,k/3)-1.)*w2).rgb,vec3(7.))/9.; hit*=smoothstep(.3,.95,wet); ok=e.x*e.y; } break; }
         if(zq>zs-.02&&zq<zs+.35+zq*.06){ vec2 e=smoothstep(0.,.12,min(u,1.-u)); hit=min(texture(uScene,u).rgb,vec3(9.)); ok=e.x*e.y; break; }
       }
       // 反光是后加的，它挡在前面的地方要扣掉
