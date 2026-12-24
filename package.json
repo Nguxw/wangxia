@@ -1,0 +1,26 @@
+{
+  "name": "wangxia",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "《往下》：后室题材的第一人称恐怖游戏，网页直接玩。",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "fonts": "node scripts/subset-fonts.mjs"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0",
+    "playwright-core": "^1.66.1",
+    "subset-font": "^2.10.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
