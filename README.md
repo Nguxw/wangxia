@@ -12,6 +12,24 @@
 
 不用装东西，不用账号。最好在同一个 Wi‑Fi 下，房主用电脑，都关掉 VPN。连不上就点房间页里的“抄连接码”，两边互相扫一下，不靠任何服务器。细节在 [docs/multiplayer.md](docs/multiplayer.md)。
 
+## 开在自己电脑上
+
+不走上面那个网站，断了外网也能几个人一起玩。电脑上要有 [Node.js](https://nodejs.org) 22.18 或更新的版本。
+
+```sh
+npm install        # 只用做一次
+npm run lan
+```
+
+终端里会给出两个地址和一个二维码。
+
+1. 这台电脑打开 `http://localhost:4173`，点“开房间”。
+2. 别的设备连同一个 Wi‑Fi，扫码，或者在浏览器里输终端给的地址，比如 `http://192.168.1.23:4173`。
+3. 页面会说明：点“进去”，浏览器会警告一次，照着点过去。每台设备只用点一次，不用装证书，也不用改设置。
+4. 点“加入房间”，输房间号。
+
+窗口别关，电脑别睡。连不上看 [docs/multiplayer.md](docs/multiplayer.md#连不上时先看这几条)。要换端口：`npm run lan -- --port 8080`。
+
 ## 操作
 
 | 电脑 | | 手机 | |
@@ -34,6 +52,7 @@
 ```sh
 npm install
 npm run dev        # 本地打开
+npm run lan        # 打包，开成局域网主机
 npm test           # 迷宫、实体规则、存档、机器人通关、声音、联机
 npm run build      # 打包到 dist/，路径都是相对的
 npm run fonts      # 改了文字之后重新切字体，原始字体要自己放进 .font-src/
@@ -41,7 +60,7 @@ npm run fonts      # 改了文字之后重新切字体，原始字体要自己�
 
 - `src/sim/` 全部规则，不碰浏览器，测试和机器人直接跑它
 - `src/render/` 画面　`src/audio/` 声音，都是代码合成的　`src/ui/` 界面　`src/input/` 操作
-- `src/net/` 联机　`src/coop.ts` 联机的界面流程
+- `src/net/` 联机　`src/coop.ts` 联机的界面流程　`server/` 局域网主机
 - `src/story/text.ts` 游戏里的全部文字
 - [docs/story.md](docs/story.md) 五层的剧情大纲（有剧透）
 - [docs/multiplayer.md](docs/multiplayer.md) 联机怎么连、怎么同步、规则改了什么

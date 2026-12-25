@@ -1,8 +1,11 @@
 /** 浏览器之间直连的那根线，和“怎么把连接信息压成一小段码”。 */
+import { LAN } from './lan';
 import type { Link } from './link';
 
-/** 只在不同网络之间用得上；同一个 Wi-Fi 里一个都连不上也没关系。国内实测能用的放前面 */
-export const STUN = ['stun:stun.miwifi.com:3478', 'stun:stun.hitv.com:3478', 'stun:stun.chat.bilibili.com:3478', 'stun:stun.cloudflare.com:3478'];
+/** 只在不同网络之间用得上；同一个 Wi-Fi 里一个都连不上也没关系。国内实测能用的放前面。局域网主机用不着，不去找外网 */
+export const STUN: readonly string[] = LAN
+  ? []
+  : ['stun:stun.miwifi.com:3478', 'stun:stun.hitv.com:3478', 'stun:stun.chat.bilibili.com:3478', 'stun:stun.cloudflare.com:3478'];
 
 const CHUNK = 14_000;
 const SILENCE = 7_000;
@@ -73,6 +76,15 @@ export function writeSdp(c: Card): string {
     ...c.spots.map((s, i) => `a=${spotLine(s, i)}`),
     '',
   ].join('\r\n');
+}
+
+/**
+ * 浏览器不肯把自己的局域网地址告诉网页，只给一个随机的 .local 名字，要靠对方在局域网里喊一声才查得到，
+ * 有的路由器和系统会把这一声拦掉。局域网主机知道每台设备是从哪儿来的，把真地址补上，就不用喊了。
+ */
+export function widen(c: Card, ips: readonly string[] = []): Card {
+  const more = c.spots.filter((s) => s.type === 'host' && s.addr.endsWith('.local')).flatMap((s) => ips.slice(0, 3).map((addr) => ({ ...s, addr })));
+  return more.length ? { ...c, spots: [...more, ...c.spots] } : c;
 }
 
 // ———— 压成码：能复制、能做成二维码 ————

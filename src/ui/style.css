@@ -171,6 +171,7 @@ kbd { display: inline-block; min-width: 24px; height: 24px; line-height: 23px; p
 .crew .note { margin: 8px 0 0; font-size: 15px; line-height: 1.7; color: var(--dim); }
 .crew .ask { margin: 10px 0 0; font-size: 16px; }
 .code { margin: 6px 0 0; white-space: nowrap; font: 400 clamp(44px, min(7.6cqw, 15cqh), 92px)/1 'WxPixel', monospace; color: var(--led); letter-spacing: .02em; word-spacing: -.25em; text-shadow: 0 0 .05em rgba(255,120,70,.95), 0 0 .25em rgba(255,60,25,.5); user-select: text; -webkit-user-select: text; }
+.lanat { margin: 8px 0 0; font: 400 clamp(20px, 3.4cqw, 30px)/1.2 'WxPixel', monospace; letter-spacing: .02em; color: var(--bone); user-select: text; -webkit-user-select: text; overflow-wrap: anywhere; }
 .code.small { margin: 0; font-size: 34px; }
 .cols { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 8px clamp(24px, 6cqw, 76px); align-items: start; }
 .crew .menu { margin-top: 12px; }

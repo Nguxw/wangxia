@@ -5,9 +5,14 @@
  * 捎的话先用房间码加密，中转站看到的只是乱码。连上之后游戏数据不走这里。
  *
  * 这几家是在上海电信的网络下实测挑出来的，见 docs/multiplayer.md。
+ *
+ * 从局域网主机打开的页面不找他们，话由那台电脑自己捎（server/post.ts）。
  */
+import { LAN } from './lan';
+
 export interface RelayHooks {
-  onBody(body: string): void;
+  /** ip：局域网主机认得寄信的设备，会附上他的真实地址 */
+  onBody(body: string, ip?: string[]): void;
   onChange(): void;
 }
 
@@ -18,7 +23,14 @@ interface Address {
   me: string;
 }
 
-abstract class Relay {
+interface Line {
+  readonly url: string;
+  readonly up: boolean;
+  send(to: string, body: string): void;
+  close(): void;
+}
+
+abstract class Relay implements Line {
   up = false;
   protected ws: WebSocket | null = null;
   private closed = false;
@@ -216,6 +228,64 @@ class Tracker extends Relay {
   }
 }
 
+/**
+ * 局域网主机：挂着一个请求等信。
+ * 不用 WebSocket，因为苹果的浏览器放行了自签证书的页面，不一定放行它的 WebSocket。
+ */
+export class Local implements Line {
+  up = false;
+  readonly url: string;
+  private readonly over = new AbortController();
+  private after = -1;
+
+  constructor(
+    base: string,
+    private readonly who: Address,
+    private readonly hooks: RelayHooks,
+  ) {
+    this.url = new URL('lan/', base).href;
+    void this.listen();
+  }
+
+  private at(what: string, who: string): string {
+    return `${this.url}${what}?room=${this.who.room}&who=${who}`;
+  }
+
+  private set(up: boolean): void {
+    if (this.up === up) return;
+    this.up = up;
+    this.hooks.onChange();
+  }
+
+  private async listen(): Promise<void> {
+    const { signal } = this.over;
+    while (!signal.aborted) {
+      try {
+        const r = await fetch(`${this.at('hear', this.who.me)}&after=${this.after}`, { signal, cache: 'no-store' });
+        if (!r.ok) throw new Error(String(r.status));
+        const got = (await r.json()) as { n: number; mail: { body: string; ip: string[] }[] };
+        if (signal.aborted) return;
+        this.after = got.n;
+        this.set(true);
+        for (const m of got.mail) this.hooks.onBody(m.body, m.ip);
+      } catch {
+        if (signal.aborted) return;
+        this.set(false);
+        await new Promise((r) => setTimeout(r, 900));
+      }
+    }
+  }
+
+  send(to: string, body: string): void {
+    fetch(this.at('say', to), { method: 'POST', body, cache: 'no-store' }).catch(() => {});
+  }
+
+  close(): void {
+    this.up = false;
+    this.over.abort();
+  }
+}
+
 export const RELAYS: readonly ['mqtt' | 'tracker', string][] = [
   ['mqtt', 'wss://broker.emqx.io:8084/mqtt'],
   ['tracker', 'wss://tracker.openwebtorrent.com'],
@@ -225,6 +295,8 @@ export const RELAYS: readonly ['mqtt' | 'tracker', string][] = [
 
 export interface Letter {
   from: string;
+  /** 寄信的设备在局域网里的地址；只有局域网主机捎来的信才有 */
+  ip?: string[];
   [key: string]: unknown;
 }
 
@@ -233,21 +305,23 @@ const unb64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
 /** 用房间码加密，经所有连着的中转一起发；重复送到的只算一次 */
 export class Signal {
-  private relays: Relay[];
+  private relays: Line[];
   private readonly seen = new Set<string>();
   private closed = false;
   onLetter: (m: Letter) => void = () => {};
   onChange: () => void = () => {};
 
   private constructor(
-    private readonly key: CryptoKey,
+    /** 局域网里话不出门，不用加密 */
+    private readonly key: CryptoKey | null,
     private readonly me: string,
-    private readonly make: (s: Signal) => Relay[],
+    private readonly make: (s: Signal) => Line[],
   ) {
     this.relays = make(this);
   }
 
   static async open(code: string, me: string, list = RELAYS): Promise<Signal> {
+    if (LAN) return new Signal(null, me, (s) => [new Local(location.href, { room: code, me }, { onBody: (b, ip) => void s.read(b, ip), onChange: () => s.onChange() })]);
     const base = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveBits']);
     const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('wangxia/room/1'), iterations: 200_000 }, base, 384));
     const room = [...bits.subarray(32, 42)].map((x) => x.toString(16).padStart(2, '0')).join('');
@@ -276,8 +350,13 @@ export class Signal {
   }
 
   async send(to: string, m: object): Promise<void> {
+    const text = JSON.stringify({ ...m, from: this.me, to, id: b64(crypto.getRandomValues(new Uint8Array(9))) });
+    if (!this.key) {
+      for (const r of this.relays) r.send(to, text);
+      return;
+    }
     const iv = crypto.getRandomValues(new Uint8Array(12));
-    const plain = enc.encode(JSON.stringify({ ...m, from: this.me, to, id: b64(crypto.getRandomValues(new Uint8Array(9))) }));
+    const plain = enc.encode(text);
     const box = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, this.key, plain));
     const all = new Uint8Array(12 + box.length);
     all.set(iv);
@@ -286,11 +365,16 @@ export class Signal {
     for (const r of this.relays) r.send(to, body);
   }
 
-  private async read(body: string): Promise<void> {
+  private async unseal(body: string): Promise<string> {
+    if (!this.key) return body;
+    const all = unb64(body);
+    return dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: all.slice(0, 12) }, this.key, all.slice(12)));
+  }
+
+  private async read(body: string, ip?: string[]): Promise<void> {
     try {
-      const all = unb64(body);
-      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: all.slice(0, 12) }, this.key, all.slice(12));
-      const m = JSON.parse(dec.decode(plain)) as Letter & { to: string; id: string };
+      const m = JSON.parse(await this.unseal(body)) as Letter & { to: string; id: string };
+      m.ip = ip;
       if (this.closed || m.to !== this.me || this.seen.has(m.id)) return;
       this.seen.add(m.id);
       if (this.seen.size > 400) this.seen.delete(this.seen.values().next().value!);

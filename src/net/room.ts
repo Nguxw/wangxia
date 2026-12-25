@@ -2,8 +2,9 @@
  * 房间：谁在、谁是谁、怎么连上、掉了怎么回来。
  * 这里只管人和线，不管游戏里发生什么；游戏的消息原样交给外面。
  */
+import { LAN, canMeet } from './lan';
 import { Signal, type Letter } from './relay';
-import { RtcLink, STUN, packCard, unpackCard } from './rtc';
+import { RtcLink, STUN, packCard, unpackCard, widen } from './rtc';
 import { PROTO, type Face, type ToGuest, type ToHost } from './wire';
 
 export const SEATS = 4;
@@ -106,6 +107,8 @@ export class HostRoom {
   ) {
     for (const s of seats) if (s.slot > 0 && s.slot < SEATS) Object.assign(this.seats[s.slot]!, { token: s.token, name: s.name });
     Object.assign(this.seats[0]!, { token: 'host', name: this.fresh(cleanName(name), 0), online: true });
+    // 这个页面不给加密用：按房间号找不过来，只能抄连接码
+    if (!canMeet) return;
     void Signal.open(code, 'host').then((s) => {
       if (this.closed) return s.close();
       this.signal = s;
@@ -147,8 +150,9 @@ export class HostRoom {
     const { from, n: nonce } = m;
     const reply = (x: object) => void this.signal?.send(from, { ...x, n: nonce });
     if (m.v !== PROTO) return reply({ k: 'no', why: 'version' });
-    const card = unpackCard(m.c);
-    if (!card || card.kind !== 'offer') return;
+    const read = unpackCard(m.c);
+    if (!read || read.kind !== 'offer') return;
+    const card = widen(read, m.ip);
     const had = this.calls.get(from);
     if (had?.nonce === nonce) {
       // 同一次敲门又来一封：可能多了新地址，也可能是没收到回信
@@ -336,11 +340,12 @@ export class HostRoom {
 
 /** relay 找牵线的 / seek 找房间 / link 找到了正在接 / in 在房间里 / fail 不行 */
 export type GuestPhase = 'relay' | 'seek' | 'link' | 'in' | 'fail';
-export type FailWhy = 'norelay' | 'noroom' | 'nolink' | 'full' | 'version' | 'moved' | 'over' | 'code';
+export type FailWhy = 'norelay' | 'noroom' | 'nolink' | 'full' | 'version' | 'moved' | 'over' | 'code' | 'insecure';
 
 const HELLO_EVERY = 1400;
 const REDIAL = 6500;
-const WAIT = { relay: 12_000, room: 24_000, link: 13_000, back: 10 * 60_000 };
+/** 局域网主机不会丢信，没人应就是真没有，不用等那么久 */
+const WAIT = { relay: LAN ? 6_000 : 12_000, room: LAN ? 7_000 : 24_000, link: 13_000, back: 10 * 60_000 };
 
 export class GuestRoom {
   phase: GuestPhase = 'relay';
@@ -394,6 +399,7 @@ export class GuestRoom {
   /** 按房间码找过去。失败了可以再叫一次 */
   async dial(): Promise<void> {
     if (this.closed) return;
+    if (!canMeet) return this.fail('insecure');
     const run = ++this.run;
     const live = () => !this.closed && run === this.run;
     this.signal?.close();
@@ -452,7 +458,7 @@ export class GuestRoom {
       heardAt ||= performance.now();
       call.heard ||= performance.now();
       this.set('link');
-      void call.link.meet(card).catch(() => {});
+      void call.link.meet(widen(card, m.ip)).catch(() => {});
     };
     const stop = (why: FailWhy) => {
       clearInterval(timer);
@@ -494,7 +500,7 @@ export class GuestRoom {
       }
       if (now - call.sent > HELLO_EVERY) hello();
       // 有的牵线服务后面是好几台机器，互相不通气；没人应就换个口再敲
-      if (now - dialled > REDIAL) {
+      if (!LAN && now - dialled > REDIAL) {
         dialled = now;
         signal.redial();
       }

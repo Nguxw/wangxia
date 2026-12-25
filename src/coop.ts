@@ -1,4 +1,5 @@
 /** 联机这条线：开房、加入、开局、断线重连、再来一局。画面和操作在 game.ts，这里只在合适的时候叫它。 */
+import { LAN, canMeet } from './net/lan';
 import { GuestRoom, HostRoom, cleanName, isCode, newCode, type Seat } from './net/room';
 import { unpackCard } from './net/rtc';
 import { GuestSession, HostSession, type Session } from './net/session';
@@ -105,8 +106,9 @@ export class Coop {
 
   // ———— 链接 ————
 
+  /** 发给别人的地址。房主自己多半开的是 localhost，得换成别的设备连得到的 */
   private base(): string {
-    return location.origin + location.pathname;
+    return LAN ?? location.origin + location.pathname;
   }
 
   private link(code: string): string {
@@ -191,7 +193,7 @@ export class Coop {
     };
     this.hash(`r=${room.code}`);
     store.set('session', 'wangxia:host', room.code);
-    this.view.room({ code: room.code, link: this.link(room.code), name: this.name, faces: room.faces, saved: !!saved });
+    this.view.room({ code: room.code, link: this.link(room.code), name: this.name, faces: room.faces, saved: !!saved, lan: LAN?.replace(/^http:\/\/|\/$/g, '') });
     this.lobby();
     window.setTimeout(() => this.lobby(), RELAY_WAIT + 100);
   }
@@ -208,7 +210,7 @@ export class Coop {
   private lobby(): void {
     const { room } = this;
     if (!(room instanceof HostRoom)) return;
-    this.view.roomNow(room.faces, room.reach > 0 ? 'ok' : performance.now() - this.openedAt > RELAY_WAIT ? 'none' : 'wait');
+    this.view.roomNow(room.faces, !canMeet ? 'insecure' : room.reach > 0 ? 'ok' : performance.now() - this.openedAt > RELAY_WAIT ? 'none' : 'wait');
   }
 
   private start(): void {

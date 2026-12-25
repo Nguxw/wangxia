@@ -1,4 +1,5 @@
 /** 联机的界面：开房间、加入、抄连接码、断线。只管显示，连接的事在 coop.ts。 */
+import { LAN, canMeet } from '../net/lan';
 import type { FailWhy, GuestPhase } from '../net/room';
 import type { Face } from '../net/wire';
 import { CREW_COLORS } from '../render/looks';
@@ -172,7 +173,7 @@ export class CrewUi {
   private roomSeats: HTMLElement | null = null;
   private roomState: HTMLElement | null = null;
 
-  room(o: { code: string; link: string; name: string; faces: readonly Face[]; saved: boolean }): void {
+  room(o: { code: string; link: string; name: string; faces: readonly Face[]; saved: boolean; lan?: string | undefined }): void {
     const seats = this.seatList(o.faces, 0);
     const state = h('p', 'state');
     state.setAttribute('role', 'status');
@@ -183,23 +184,29 @@ export class CrewUi {
       show.textContent = qr.hidden ? CREW.showQr : CREW.hideQr;
       if (!qr.firstChild) qr.append(this.qr(o.link));
     });
+    // 局域网里别人还没打开过页面，码先摊开给他们扫；横着的手机太矮，摊开会把“开始”挤下去
+    if (o.lan && innerHeight > 560) show.click();
     this.roomSeats = seats;
     this.roomState = state;
     const code = h('p', 'code', spaced(o.code));
     code.setAttribute('aria-label', [...o.code].join(' '));
+    const byHand = this.ui.item(CREW.byHand, () => this.byHand());
+    const how = canMeet
+      ? [code, o.lan ? h('p', 'lanat', o.lan) : '', h('p', 'note', o.lan ? CREW.tellLan : CREW.tell), h('div', 'menu acts', this.copier(CREW.copyLink, () => o.link), show, byHand), qr]
+      : [h('p', 'note', CREW.tellInsecure), h('div', 'menu acts', byHand)];
     this.fill(
       'room',
       this.ui.head(CREW.room, CREW.leave, () => this.hooks.leave()),
-      h('div', 'cols', h('div', '', code, h('p', 'note', CREW.tell), h('div', 'menu acts', this.copier(CREW.copyLink, () => o.link), show, this.ui.item(CREW.byHand, () => this.byHand())), qr), h('div', '', this.nameBox(o.name, (v) => this.hooks.rename(v)), seats, state)),
+      h('div', 'cols', h('div', '', ...how), h('div', '', this.nameBox(o.name, (v) => this.hooks.rename(v)), seats, state)),
       h('div', 'menu go', this.ui.item(o.saved ? CREW.resume : CREW.start, () => this.hooks.start(), 'first'), this.ui.item(CREW.rules, () => this.rules())),
     );
     this.ui.open('room');
   }
 
-  roomNow(faces: readonly Face[], reach: 'wait' | 'ok' | 'none'): void {
+  roomNow(faces: readonly Face[], reach: 'wait' | 'ok' | 'none' | 'insecure'): void {
     if (this.roomSeats) this.drawSeats(this.roomSeats, faces, 0);
     if (this.roomState) {
-      this.roomState.textContent = CREW.reach[faces.filter((f) => f.online).length === 4 ? 'full' : reach];
+      this.roomState.textContent = CREW.reach[faces.filter((f) => f.online).length === 4 ? 'full' : reach === 'none' && LAN ? 'nolan' : reach];
       this.roomState.classList.toggle('bad', reach === 'none');
     }
     for (const l of this.pauseSeats) if (l.isConnected) this.drawSeats(l, faces, this.me);
@@ -331,7 +338,7 @@ export class CrewUi {
     this.me = me;
     const { waitState: s, waitSeats: l, waitGo: g } = this;
     if (s) {
-      s.textContent = phase === 'fail' ? fill(CREW.fail[why ?? 'noroom'], { c: spaced(code) }) : phase === 'in' && playing ? CREW.playing : fill(CREW.phase[phase], { c: spaced(code) });
+      s.textContent = phase === 'fail' ? fill(CREW.fail[why === 'norelay' && LAN ? 'nolan' : (why ?? 'noroom')], { c: spaced(code) }) : phase === 'in' && playing ? CREW.playing : fill(CREW.phase[phase], { c: spaced(code) });
       s.classList.toggle('bad', phase === 'fail');
     }
     if (l) {
@@ -341,7 +348,7 @@ export class CrewUi {
     if (g) {
       const key = phase === 'fail' && why !== 'moved' && why !== 'over' ? 'again' : phase === 'in' ? 'in' : '';
       // 找不到、连不到一起的时候，抄连接码是另一条路
-      const byHand = why === 'norelay' || why === 'nolink' || why === 'noroom';
+      const byHand = why === 'insecure' || (why === 'norelay' && !LAN) || why === 'nolink' || why === 'noroom';
       if (g.dataset.k !== key) {
         g.dataset.k = key;
         g.replaceChildren(...(key === 'again' ? [this.ui.item(CREW.again, () => this.hooks.again(), 'first'), byHand && this.ui.item(CREW.paste, () => this.join({ code: '', name: this.name, paste: true }))].filter((x) => !!x) : key === 'in' ? [this.ui.item(CREW.rules, () => this.rules())] : []));

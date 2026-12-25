@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cleanName, isCode, newCode, pickSeat, type Seat } from '../src/net/room';
-import { packCard, readCard, unpackCard, writeSdp, type Card } from '../src/net/rtc';
+import { packCard, readCard, unpackCard, widen, writeSdp, type Card } from '../src/net/rtc';
 import { decodeInputs, decodeSnap, encodeInputs, encodeSnap, quantize, type Snap } from '../src/net/wire';
 
 const card: Card = {
@@ -41,6 +41,18 @@ describe('连接码', () => {
   it('回执上记着答的是哪一张', () => {
     expect(unpackCard(packCard({ ...card, kind: 'answer', to: 'aB' }))?.to).toBe('aB');
     expect(unpackCard(packCard(card))?.to).toBeUndefined();
+  });
+});
+
+describe('局域网主机认得的地址', () => {
+  it('浏览器藏起来的地址补上真的，端口照旧；已经有的不重复', () => {
+    const wide = widen({ ...card, spots: card.spots.slice(0, 2) }, ['192.168.1.23', '192.168.1.40']);
+    const at = wide.spots.map((s) => `${s.addr}:${s.port}`);
+    expect(at).toContain('192.168.1.40:58281');
+    expect(at).toContain('192.168.1.23:58281');
+    expect(at).toContain('2d4b4401-db2a-4198-811d-aaa304e2ce44.local:58281');
+    expect(new Set(at).size).toBe(at.length);
+    expect(widen(card, undefined)).toEqual(card);
   });
 });
 

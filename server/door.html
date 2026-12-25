@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>往下</title>
+    <meta name="theme-color" content="#0b0a07" />
+    <link rel="icon" href="data:," />
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; background: radial-gradient(120% 80% at 70% 0%, #2c2614 0%, #14110a 46%, #080704 100%); color: #ece6d2; font: 17px/1.75 system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif; padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); }
+      main { width: 100%; max-width: 560px; margin: 0 auto; }
+      h1 { margin: 0 0 14px; font-size: 40px; line-height: 1.2; font-weight: 600; letter-spacing: 0.12em; color: #ff5a3c; text-shadow: 0 0 18px rgba(255, 70, 30, 0.5); }
+      p { margin: 0 0 12px; }
+      .dim { color: rgba(236, 230, 210, 0.62); font-size: 15px; }
+      ol { margin: 6px 0 18px; padding-left: 1.5em; }
+      li { padding: 3px 0; }
+      b { font-weight: 600; color: #fff; }
+      a.go { display: block; margin: 22px 0 26px; padding: 13px 0; text-align: center; font-size: 20px; letter-spacing: 0.3em; text-indent: 0.3em; color: #fff; text-decoration: none; background: #a8301a; border-radius: 3px; }
+      a.go:active { background: #8c2614; }
+      a { color: #ff9a80; }
+      [hidden] { display: none; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>往下</h1>
+      <div id="inapp" hidden>
+        <p>这里是别的软件自带的浏览器，进不去游戏。</p>
+        <ol>
+          <li>点右上角的 <b>···</b></li>
+          <li>选<b>在浏览器打开</b></li>
+        </ol>
+      </div>
+      <div id="door">
+        <p>点「进去」以后，浏览器会先拦一下，说这个连接不是私密的，或者不安全。</p>
+        <p>游戏开在你们自己的一台电脑上，证书也是那台电脑自己做的，浏览器没见过。照下面点两下就过去了，每台设备只用点一次。</p>
+        <ol id="how"></ol>
+        <a class="go" id="go" href="#">进去</a>
+        <p class="dim">过不去，或者没有上面说的字：<a id="plain" href="#">跳过这一步，直接进</a>。只是不能用摄像头扫连接码，别的都一样。</p>
+      </div>
+    </main>
+    <script>
+      (function () {
+        var ua = navigator.userAgent;
+        var secure = 'https://' + location.host + '/';
+        var hash = location.hash;
+        var steps = /Firefox|FxiOS/.test(ua)
+          ? ['点<b>高级</b>', '点<b>接受风险并继续</b>']
+          : (/iPhone|iPad|iPod/.test(ua) && !/CriOS|EdgiOS/.test(ua)) || (/Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg/.test(ua))
+            ? ['点<b>显示详细信息</b>', '点最下面一行里的<b>访问此网站</b>', '再点一次<b>访问网站</b>']
+            : ['点<b>高级</b>', '点<b>继续前往 ' + location.hostname + '</b>（后面写着“不安全”）'];
+        document.getElementById('how').innerHTML = steps.map(function (s) { return '<li>' + s + '</li>'; }).join('');
+        document.getElementById('go').href = secure + hash;
+        document.getElementById('plain').href = '/?plain' + hash;
+        if (/MicroMessenger|QQ\/|DingTalk|Feishu|Lark|Weibo|AlipayClient/i.test(ua)) {
+          document.getElementById('inapp').hidden = false;
+          document.getElementById('door').hidden = true;
+          return;
+        }
+        // 这台设备以前点过了：不用再看这一页
+        if (window.fetch) fetch(secure + 'lan/ping', { mode: 'no-cors', cache: 'no-store' }).then(function () { location.replace(secure + hash); }, function () {});
+      })();
+    </script>
+  </body>
+</html>
