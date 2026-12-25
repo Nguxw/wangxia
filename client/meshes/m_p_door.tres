@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/prop.gdshader" id="1_aq7y7"]
+[ext_resource type="Texture2D" path="res://assets/tex/noise.png" id="2_onnem"]
+[ext_resource type="Texture2D" path="res://assets/props/door_a.jpg" id="3_2hbh8"]
+[ext_resource type="Texture2D" path="res://assets/props/door_n.png" id="4_e5ftt"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_aq7y7")
+shader_parameter/tex_a = ExtResource("3_2hbh8")
+shader_parameter/tex_n = ExtResource("4_e5ftt")
+shader_parameter/tint = null
+shader_parameter/dust = 0.12
+shader_parameter/noise = ExtResource("2_onnem")

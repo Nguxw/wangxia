@@ -69,6 +69,10 @@ npm run suit -- 模型.glb   # 换掉同伴的模型，要求见 docs/models.md
 
 推到 `main` 就会测试、打包、发布。
 
+## 客户端小样
+
+`client/` 是用 Godot 做的一段人防工程，用来看画面方向，和网页版互不影响。怎么跑、怎么导出见 [client/README.md](client/README.md)。
+
 ## 嵌进别的页面
 
 ```html

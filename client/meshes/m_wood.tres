@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/plain.gdshader" id="1_nm0lc"]
+[ext_resource type="Texture2D" path="res://assets/tex/noise.png" id="2_plqq7"]
+[ext_resource type="Texture2D" path="res://assets/tex/wood_a.png" id="3_psvin"]
+[ext_resource type="Texture2D" path="res://assets/tex/wood_n.png" id="4_jdvcp"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_nm0lc")
+shader_parameter/tex_a = ExtResource("3_psvin")
+shader_parameter/tex_n = ExtResource("4_jdvcp")
+shader_parameter/noise = ExtResource("2_plqq7")
+shader_parameter/metres = 0.6
+shader_parameter/tint = Color(0.72, 0.66, 0.58, 1)
+shader_parameter/rough = null
+shader_parameter/from_tex = 1.0
+shader_parameter/grime = null

@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/concrete.gdshader" id="1_ecufa"]
+[ext_resource type="Texture2D" path="res://assets/tex/noise.png" id="2_ghxyw"]
+[ext_resource type="Texture2D" path="res://assets/tex/smooth_a.png" id="3_cttkk"]
+[ext_resource type="Texture2D" path="res://assets/tex/smooth_n.png" id="4_f8d3l"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_ecufa")
+shader_parameter/tex_a = ExtResource("3_cttkk")
+shader_parameter/tex_n = ExtResource("4_f8d3l")
+shader_parameter/noise = ExtResource("2_ghxyw")
+shader_parameter/metres = 1.9
+shader_parameter/tint = null
+shader_parameter/damp = 0.35

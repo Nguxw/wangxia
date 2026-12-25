@@ -1,0 +1,30 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/wall.gdshader" id="1_rfa1h"]
+[ext_resource type="Texture2D" path="res://assets/tex/green1_a.png" id="2_ae2i2"]
+[ext_resource type="Texture2D" path="res://assets/tex/green1_n.png" id="3_guuge"]
+[ext_resource type="Texture2D" path="res://assets/tex/green2_a.png" id="4_h74l6"]
+[ext_resource type="Texture2D" path="res://assets/tex/green2_n.png" id="5_da1oh"]
+[ext_resource type="Texture2D" path="res://assets/tex/noise.png" id="6_bgddm"]
+[ext_resource type="Texture2D" path="res://assets/tex/white1_a.png" id="7_ef5fv"]
+[ext_resource type="Texture2D" path="res://assets/tex/white1_n.png" id="8_wgrr6"]
+[ext_resource type="Texture2D" path="res://assets/tex/white2_a.png" id="9_ibmha"]
+[ext_resource type="Texture2D" path="res://assets/tex/white2_n.png" id="10_b2rfq"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_rfa1h")
+shader_parameter/white1_a = ExtResource("7_ef5fv")
+shader_parameter/white1_n = ExtResource("8_wgrr6")
+shader_parameter/white2_a = ExtResource("9_ibmha")
+shader_parameter/white2_n = ExtResource("10_b2rfq")
+shader_parameter/green1_a = ExtResource("2_ae2i2")
+shader_parameter/green1_n = ExtResource("3_guuge")
+shader_parameter/green2_a = ExtResource("4_h74l6")
+shader_parameter/green2_n = ExtResource("5_da1oh")
+shader_parameter/noise = ExtResource("6_bgddm")
+shader_parameter/dado = null
+shader_parameter/wear = null
+shader_parameter/damp = null
+shader_parameter/paint_tint = null
+shader_parameter/lime_tint = null

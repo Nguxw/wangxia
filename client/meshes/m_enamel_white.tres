@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/plain.gdshader" id="1_oqwf4"]
+[ext_resource type="Texture2D" path="res://assets/tex/noise.png" id="2_dpt80"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_oqwf4")
+shader_parameter/noise = ExtResource("2_dpt80")
+shader_parameter/metres = null
+shader_parameter/tint = Color(0.8, 0.79, 0.73, 1)
+shader_parameter/rough = 0.2
+shader_parameter/from_tex = null
+shader_parameter/grime = 0.45

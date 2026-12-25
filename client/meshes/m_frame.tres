@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/steel.gdshader" id="1_0p8wh"]
+[ext_resource type="Texture2D" path="res://assets/tex/noise.png" id="2_336ts"]
+[ext_resource type="Texture2D" path="res://assets/tex/paint1_a.png" id="3_tqtng"]
+[ext_resource type="Texture2D" path="res://assets/tex/paint1_n.png" id="4_2p0ql"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_0p8wh")
+shader_parameter/tex_a = ExtResource("3_tqtng")
+shader_parameter/tex_n = ExtResource("4_2p0ql")
+shader_parameter/noise = ExtResource("2_336ts")
+shader_parameter/metres = 0.8
+shader_parameter/tint = Color(0.8, 0.9, 0.84, 1)
+shader_parameter/base = null
+shader_parameter/recolor = null
+shader_parameter/rust = 0.5
+shader_parameter/metal = null
+shader_parameter/gloss = null

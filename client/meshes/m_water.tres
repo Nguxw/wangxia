@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/water.gdshader" id="1_12itk"]
+[ext_resource type="Texture2D" path="res://assets/tex/noise.png" id="2_agnoa"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_12itk")
+shader_parameter/noise = ExtResource("2_agnoa")
+shader_parameter/deep = null
+shader_parameter/flow = null
+shader_parameter/ripple = null

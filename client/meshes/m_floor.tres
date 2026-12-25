@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/floor.gdshader" id="1_8momv"]
+[ext_resource type="Texture2D" path="res://assets/tex/floor_a.png" id="2_ha5w4"]
+[ext_resource type="Texture2D" path="res://assets/tex/floor_n.png" id="3_deogp"]
+[ext_resource type="Texture2D" path="res://assets/tex/noise.png" id="4_op4o5"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_8momv")
+shader_parameter/floor_a = ExtResource("2_ha5w4")
+shader_parameter/floor_n = ExtResource("3_deogp")
+shader_parameter/noise = ExtResource("4_op4o5")
+shader_parameter/water = 0.46
+shader_parameter/drip = null

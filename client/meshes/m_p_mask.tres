@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/prop.gdshader" id="1_bunp7"]
+[ext_resource type="Texture2D" path="res://assets/tex/noise.png" id="2_xikec"]
+[ext_resource type="Texture2D" path="res://assets/props/mask_a.jpg" id="3_xj0fi"]
+[ext_resource type="Texture2D" path="res://assets/props/mask_n.png" id="4_8g64d"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_bunp7")
+shader_parameter/tex_a = ExtResource("3_xj0fi")
+shader_parameter/tex_n = ExtResource("4_8g64d")
+shader_parameter/tint = null
+shader_parameter/dust = 0.35
+shader_parameter/noise = ExtResource("2_xikec")

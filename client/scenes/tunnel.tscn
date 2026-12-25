@@ -1,0 +1,1857 @@
+[gd_scene format=3 uid="uid://cir7fo4d7ar7x"]
+
+[ext_resource type="Material" path="res://meshes/m_wall.tres" id="1_2l2yq"]
+[ext_resource type="ArrayMesh" path="res://meshes/vault_a_l.res" id="2_qsn47"]
+[ext_resource type="ArrayMesh" path="res://meshes/vault_a_r.res" id="3_bacod"]
+[ext_resource type="Material" path="res://meshes/m_wall_wet.tres" id="4_ckfgh"]
+[ext_resource type="ArrayMesh" path="res://meshes/vault_b_l.res" id="5_iaesx"]
+[ext_resource type="ArrayMesh" path="res://meshes/vault_b_r.res" id="6_qt75a"]
+[ext_resource type="Material" path="res://meshes/m_wall_room.tres" id="7_w3mke"]
+[ext_resource type="ArrayMesh" path="res://meshes/vault_c_l.res" id="8_a3gr4"]
+[ext_resource type="ArrayMesh" path="res://meshes/vault_c_r.res" id="9_8bsli"]
+[ext_resource type="ArrayMesh" path="res://meshes/vault_r_l.res" id="10_iga64"]
+[ext_resource type="ArrayMesh" path="res://meshes/vault_r_r.res" id="11_uhoom"]
+[ext_resource type="Material" path="res://meshes/m_floor.tres" id="12_5p6pf"]
+[ext_resource type="ArrayMesh" path="res://meshes/floor_a.res" id="13_r4ewr"]
+[ext_resource type="ArrayMesh" path="res://meshes/floor_b.res" id="14_cv6mw"]
+[ext_resource type="Material" path="res://meshes/m_floor_room.tres" id="15_v51jx"]
+[ext_resource type="ArrayMesh" path="res://meshes/floor_c.res" id="16_6acvq"]
+[ext_resource type="ArrayMesh" path="res://meshes/floor_r.res" id="17_4adjm"]
+[ext_resource type="ArrayMesh" path="res://meshes/end_a_0.res" id="18_q6wgy"]
+[ext_resource type="ArrayMesh" path="res://meshes/gate_out_0.res" id="19_juavf"]
+[ext_resource type="ArrayMesh" path="res://meshes/gate_out_1.res" id="20_ebw4y"]
+[ext_resource type="ArrayMesh" path="res://meshes/gate_out_2.res" id="21_csidr"]
+[ext_resource type="ArrayMesh" path="res://meshes/gate_in_0.res" id="22_t4f0f"]
+[ext_resource type="ArrayMesh" path="res://meshes/gate_in_1.res" id="23_04w32"]
+[ext_resource type="ArrayMesh" path="res://meshes/gate_in_2.res" id="24_1fv5p"]
+[ext_resource type="ArrayMesh" path="res://meshes/end_c_0.res" id="25_ows5v"]
+[ext_resource type="ArrayMesh" path="res://meshes/room_front_0.res" id="26_w6xl3"]
+[ext_resource type="ArrayMesh" path="res://meshes/room_front_1.res" id="27_s72uw"]
+[ext_resource type="ArrayMesh" path="res://meshes/room_front_2.res" id="28_0t0xo"]
+[ext_resource type="ArrayMesh" path="res://meshes/room_back_0.res" id="29_eenvq"]
+[ext_resource type="Material" path="res://meshes/m_plinth.tres" id="30_trb2c"]
+[ext_resource type="ArrayMesh" path="res://meshes/jambs.res" id="31_vv2uv"]
+[ext_resource type="Material" path="res://meshes/m_rib.tres" id="32_o2lis"]
+[ext_resource type="ArrayMesh" path="res://meshes/ribs.res" id="33_cmg3n"]
+[ext_resource type="ArrayMesh" path="res://meshes/seams.res" id="34_fy484"]
+[ext_resource type="ArrayMesh" path="res://meshes/seam_r.res" id="35_bea1k"]
+[ext_resource type="Material" path="res://meshes/m_water.tres" id="36_ld308"]
+[ext_resource type="ArrayMesh" path="res://meshes/gutter_water.res" id="37_8ko3h"]
+[ext_resource type="Material" path="res://meshes/m_frame.tres" id="38_qysym"]
+[ext_resource type="ArrayMesh" path="res://meshes/door_frames.res" id="39_g2iy5"]
+[ext_resource type="Material" path="res://meshes/m_p_door.tres" id="40_sp07g"]
+[ext_resource type="ArrayMesh" path="res://assets/props/door.res" id="41_hcw4g"]
+[ext_resource type="Material" path="res://meshes/m_iron.tres" id="42_vk14r"]
+[ext_resource type="ArrayMesh" path="res://meshes/hinges.res" id="43_1nq7l"]
+[ext_resource type="Material" path="res://meshes/m_conduit.tres" id="44_e3x7y"]
+[ext_resource type="ArrayMesh" path="res://meshes/conduits.res" id="45_257kb"]
+[ext_resource type="Material" path="res://meshes/m_tray.tres" id="46_lq8dr"]
+[ext_resource type="ArrayMesh" path="res://meshes/clamps.res" id="47_6wjqd"]
+[ext_resource type="ArrayMesh" path="res://meshes/tray.res" id="48_i0loq"]
+[ext_resource type="Material" path="res://meshes/m_cable.tres" id="49_d625q"]
+[ext_resource type="ArrayMesh" path="res://meshes/cables.res" id="50_87oi4"]
+[ext_resource type="Material" path="res://meshes/m_duct.tres" id="51_qtbdx"]
+[ext_resource type="ArrayMesh" path="res://meshes/duct.res" id="52_nd43o"]
+[ext_resource type="ArrayMesh" path="res://meshes/flanges.res" id="53_tunok"]
+[ext_resource type="ArrayMesh" path="res://meshes/hangers.res" id="54_yygx4"]
+[ext_resource type="Material" path="res://meshes/m_grate.tres" id="55_7plua"]
+[ext_resource type="ArrayMesh" path="res://meshes/grates.res" id="56_7yotj"]
+[ext_resource type="ArrayMesh" path="res://meshes/pend_a_iron.res" id="57_u8gxf"]
+[ext_resource type="Material" path="res://meshes/m_enamel_green.tres" id="58_fu71s"]
+[ext_resource type="ArrayMesh" path="res://meshes/pend_a_out.res" id="59_bwic3"]
+[ext_resource type="Material" path="res://meshes/m_enamel_in.tres" id="60_qiq86"]
+[ext_resource type="ArrayMesh" path="res://meshes/pend_a_in.res" id="61_mcl2m"]
+[ext_resource type="Material" path="res://meshes/m_glass_warm.tres" id="62_pbkmy"]
+[ext_resource type="ArrayMesh" path="res://meshes/pend_a_bulb.res" id="63_rwqd8"]
+[ext_resource type="ArrayMesh" path="res://meshes/cage_a1_base.res" id="64_a2mxx"]
+[ext_resource type="ArrayMesh" path="res://meshes/cage_a1_cage.res" id="65_dyiek"]
+[ext_resource type="Material" path="res://meshes/m_glass_off.tres" id="66_cvhto"]
+[ext_resource type="ArrayMesh" path="res://meshes/cage_a1_glass.res" id="67_r24qf"]
+[ext_resource type="ArrayMesh" path="res://meshes/cage_a2_base.res" id="68_o0ebf"]
+[ext_resource type="ArrayMesh" path="res://meshes/cage_a2_cage.res" id="69_wnq1y"]
+[ext_resource type="ArrayMesh" path="res://meshes/cage_a2_glass.res" id="70_p0bbr"]
+[ext_resource type="ArrayMesh" path="res://meshes/cage_b_base.res" id="71_cksl8"]
+[ext_resource type="ArrayMesh" path="res://meshes/cage_b_cage.res" id="72_vu66k"]
+[ext_resource type="Material" path="res://meshes/m_glass_cage.tres" id="73_n0k1u"]
+[ext_resource type="ArrayMesh" path="res://meshes/cage_b_glass.res" id="74_27sg5"]
+[ext_resource type="ArrayMesh" path="res://meshes/cage_b2_base.res" id="75_0msus"]
+[ext_resource type="ArrayMesh" path="res://meshes/cage_b2_cage.res" id="76_7ejue"]
+[ext_resource type="ArrayMesh" path="res://meshes/cage_b2_glass.res" id="77_raqyv"]
+[ext_resource type="ArrayMesh" path="res://meshes/cage_red_base.res" id="78_1wljx"]
+[ext_resource type="ArrayMesh" path="res://meshes/cage_red_cage.res" id="79_f2tbo"]
+[ext_resource type="Material" path="res://meshes/m_glass_red.tres" id="80_ifuh7"]
+[ext_resource type="ArrayMesh" path="res://meshes/cage_red_glass.res" id="81_4pwi8"]
+[ext_resource type="ArrayMesh" path="res://meshes/pend_r_iron.res" id="82_pr3p5"]
+[ext_resource type="ArrayMesh" path="res://meshes/pend_r_out.res" id="83_i5nql"]
+[ext_resource type="ArrayMesh" path="res://meshes/pend_r_in.res" id="84_7123c"]
+[ext_resource type="ArrayMesh" path="res://meshes/pend_r_bulb.res" id="85_tsw4a"]
+[ext_resource type="Material" path="res://meshes/m_wood.tres" id="86_bvpta"]
+[ext_resource type="ArrayMesh" path="res://meshes/bench.res" id="87_hopsa"]
+[ext_resource type="ArrayMesh" path="res://meshes/bench_legs.res" id="88_gx8dj"]
+[ext_resource type="Material" path="res://meshes/m_enamel_white.tres" id="89_23oub"]
+[ext_resource type="ArrayMesh" path="res://meshes/mugs.res" id="90_x7nxs"]
+[ext_resource type="Material" path="res://meshes/m_pipe_green.tres" id="91_n6c5s"]
+[ext_resource type="ArrayMesh" path="res://meshes/mug_rims.res" id="92_oqvu3"]
+[ext_resource type="Material" path="res://meshes/m_p_mask.tres" id="93_oy76u"]
+[ext_resource type="ArrayMesh" path="res://assets/props/mask.res" id="94_l800w"]
+[ext_resource type="ArrayMesh" path="res://meshes/tank.res" id="95_13cfh"]
+[ext_resource type="ArrayMesh" path="res://meshes/tank_water.res" id="96_0jmhh"]
+[ext_resource type="ArrayMesh" path="res://meshes/tap.res" id="97_igbd2"]
+[ext_resource type="ArrayMesh" path="res://meshes/planks.res" id="98_52s5j"]
+[ext_resource type="Material" path="res://meshes/m_p_phone.tres" id="99_aeofe"]
+[ext_resource type="ArrayMesh" path="res://assets/props/phone.res" id="100_im6h3"]
+[ext_resource type="ArrayMesh" path="res://meshes/plinths.res" id="101_p71m6"]
+[ext_resource type="Material" path="res://meshes/m_p_blower.tres" id="102_idfhq"]
+[ext_resource type="ArrayMesh" path="res://assets/props/blower.res" id="103_l03vg"]
+[ext_resource type="Material" path="res://meshes/m_p_drum.tres" id="104_p3cno"]
+[ext_resource type="ArrayMesh" path="res://assets/props/drum.res" id="105_20oap"]
+[ext_resource type="ArrayMesh" path="res://meshes/room_pipes.res" id="106_rsybq"]
+[ext_resource type="ArrayMesh" path="res://meshes/room_ducts.res" id="107_lkf86"]
+[ext_resource type="ArrayMesh" path="res://meshes/room_flanges.res" id="108_uvxn2"]
+[ext_resource type="Material" path="res://meshes/m_p_valve.tres" id="109_auok3"]
+[ext_resource type="ArrayMesh" path="res://assets/props/valve.res" id="110_vppk0"]
+[ext_resource type="ArrayMesh" path="res://meshes/room_wood.res" id="111_rgwte"]
+[ext_resource type="ArrayMesh" path="res://meshes/room_iron.res" id="112_o5l1v"]
+[ext_resource type="Material" path="res://meshes/m_p_board.tres" id="113_d44cs"]
+[ext_resource type="ArrayMesh" path="res://assets/props/board.res" id="114_3damp"]
+[ext_resource type="ArrayMesh" path="res://meshes/room_conduit.res" id="115_tgtiv"]
+[ext_resource type="Texture2D" uid="uid://bs3qxp3h216ow" path="res://assets/decals/s_exit.png" id="116_jm3ou"]
+[ext_resource type="Texture2D" uid="uid://l57bfphqric4" path="res://assets/decals/s_arrow.png" id="117_drc5n"]
+[ext_resource type="Texture2D" uid="uid://bo13iiifi3acw" path="res://assets/decals/s_war.png" id="118_oqcd0"]
+[ext_resource type="Texture2D" uid="uid://djdxfdqg0jjin" path="res://assets/decals/s_nofire.png" id="119_0ajux"]
+[ext_resource type="Texture2D" uid="uid://brfdn8gt5e1lx" path="res://assets/decals/s_water.png" id="120_ia0av"]
+[ext_resource type="Texture2D" uid="uid://cpsqsk82nld41" path="res://assets/decals/s_door.png" id="121_jgssk"]
+[ext_resource type="Texture2D" uid="uid://butl466sus4lx" path="res://assets/decals/s_door2.png" id="122_jwcdp"]
+[ext_resource type="Texture2D" uid="uid://mx4105oql8vk" path="res://assets/decals/s_num.png" id="123_5jfsf"]
+[ext_resource type="Texture2D" uid="uid://cgojegbto10r5" path="res://assets/decals/damp1.png" id="124_100ox"]
+[ext_resource type="Texture2D" uid="uid://c4clqppyst43u" path="res://assets/decals/crust1.png" id="125_tb4vm"]
+[ext_resource type="Texture2D" uid="uid://cvekbpn3b345l" path="res://assets/decals/damp2.png" id="126_0goo5"]
+[ext_resource type="Texture2D" uid="uid://dew7jajufdiap" path="res://assets/decals/crust2.png" id="127_k3yj3"]
+[ext_resource type="Texture2D" uid="uid://ciq4e04dl8atb" path="res://assets/decals/salt.png" id="128_mj6nv"]
+[ext_resource type="Texture2D" uid="uid://djayfvhbpn1is" path="res://assets/decals/rust1.png" id="129_akw0u"]
+[ext_resource type="Texture2D" uid="uid://b7aybe5i4737a" path="res://assets/decals/rust2.png" id="130_0an5f"]
+[ext_resource type="Texture2D" uid="uid://3hs83csldfmh" path="res://assets/decals/rust3.png" id="131_guf12"]
+[ext_resource type="Texture2D" uid="uid://ddtdvl41l8b6q" path="res://assets/decals/ring.png" id="132_ixk21"]
+[ext_resource type="Texture2D" uid="uid://dmnotst5ej3tr" path="res://assets/decals/grime.png" id="133_hqani"]
+[ext_resource type="Texture2D" uid="uid://dkjlh1droqvls" path="res://assets/decals/p_fan.png" id="134_dau8i"]
+[ext_resource type="ArrayMesh" path="res://meshes/牌_机房.res" id="135_g11xp"]
+[ext_resource type="ArrayMesh" path="res://meshes/牌_机房_back.res" id="136_yso68"]
+[ext_resource type="Texture2D" uid="uid://bd25xayoc2mrc" path="res://assets/decals/p_way.png" id="137_upfub"]
+[ext_resource type="ArrayMesh" path="res://meshes/牌_通道.res" id="138_ho7wp"]
+[ext_resource type="ArrayMesh" path="res://meshes/牌_通道_back.res" id="139_01t1h"]
+[ext_resource type="Texture2D" uid="uid://c2ftcjcmswyye" path="res://assets/decals/p_volt.png" id="140_ldjfo"]
+[ext_resource type="ArrayMesh" path="res://meshes/牌_有电.res" id="141_m7rws"]
+[ext_resource type="ArrayMesh" path="res://meshes/牌_有电_back.res" id="142_cfxr4"]
+[ext_resource type="Texture2D" uid="uid://b835gq8heslln" path="res://assets/decals/p_mask.png" id="143_43g3n"]
+[ext_resource type="ArrayMesh" path="res://meshes/牌_面具.res" id="144_vgwvu"]
+[ext_resource type="ArrayMesh" path="res://meshes/牌_面具_back.res" id="145_cppdx"]
+[ext_resource type="Texture2D" uid="uid://dpvjbyvsokv3n" path="res://assets/decals/t_filter.png" id="146_6jl5k"]
+[ext_resource type="ArrayMesh" path="res://meshes/牌_滤毒.res" id="147_rlqrh"]
+[ext_resource type="ArrayMesh" path="res://meshes/牌_滤毒_back.res" id="148_ukbdf"]
+[ext_resource type="Texture2D" uid="uid://dasowm7qx6g6a" path="res://assets/decals/t_war.png" id="149_mcvw4"]
+[ext_resource type="ArrayMesh" path="res://meshes/牌_战时.res" id="150_mku8a"]
+[ext_resource type="ArrayMesh" path="res://meshes/牌_战时_back.res" id="151_j3de3"]
+[ext_resource type="Texture2D" uid="uid://cwmsst6vagurx" path="res://assets/decals/t_peace.png" id="152_gu4ih"]
+[ext_resource type="ArrayMesh" path="res://meshes/牌_平时.res" id="153_gdwbw"]
+[ext_resource type="ArrayMesh" path="res://meshes/牌_平时_back.res" id="154_vcdsd"]
+[ext_resource type="Texture2D" uid="uid://dct8ulfljxnl3" path="res://assets/decals/p_lock.png" id="155_ndav4"]
+[ext_resource type="ArrayMesh" path="res://meshes/牌_密闭.res" id="156_0e6c5"]
+[ext_resource type="ArrayMesh" path="res://meshes/牌_密闭_back.res" id="157_nxkn5"]
+[ext_resource type="LightmapGIData" uid="uid://bj60qq1omsdvd" path="res://scenes/tunnel.lmbake" id="158_8xshx"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ng8r4"]
+albedo_color = Color(0.86, 0.85, 0.8, 1)
+albedo_texture = ExtResource("134_dau8i")
+roughness_texture = ExtResource("134_dau8i")
+roughness_texture_channel = 3
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_svyq6"]
+albedo_color = Color(0.86, 0.85, 0.8, 1)
+albedo_texture = ExtResource("137_upfub")
+roughness_texture = ExtResource("137_upfub")
+roughness_texture_channel = 3
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y88m8"]
+albedo_color = Color(0.86, 0.85, 0.8, 1)
+albedo_texture = ExtResource("140_ldjfo")
+roughness_texture = ExtResource("140_ldjfo")
+roughness_texture_channel = 3
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_a7xl3"]
+albedo_color = Color(0.86, 0.85, 0.8, 1)
+albedo_texture = ExtResource("143_43g3n")
+roughness_texture = ExtResource("143_43g3n")
+roughness_texture_channel = 3
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_iqtp2"]
+albedo_color = Color(0.86, 0.85, 0.8, 1)
+albedo_texture = ExtResource("146_6jl5k")
+roughness_texture = ExtResource("146_6jl5k")
+roughness_texture_channel = 3
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3xt03"]
+albedo_color = Color(0.86, 0.85, 0.8, 1)
+albedo_texture = ExtResource("149_mcvw4")
+roughness_texture = ExtResource("149_mcvw4")
+roughness_texture_channel = 3
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6cfyb"]
+albedo_color = Color(0.86, 0.85, 0.8, 1)
+albedo_texture = ExtResource("152_gu4ih")
+roughness_texture = ExtResource("152_gu4ih")
+roughness_texture_channel = 3
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gbyhj"]
+albedo_color = Color(0.86, 0.85, 0.8, 1)
+albedo_texture = ExtResource("155_ndav4")
+roughness_texture = ExtResource("155_ndav4")
+roughness_texture_channel = 3
+
+[sub_resource type="FogMaterial" id="FogMaterial_hvefx"]
+density = 0.03
+albedo = Color(0.8, 0.86, 0.86, 1)
+height_falloff = 1.6
+edge_fade = 0.35
+
+[sub_resource type="FogMaterial" id="FogMaterial_rvwj6"]
+density = 0.035
+albedo = Color(0.8, 0.86, 0.86, 1)
+height_falloff = 1.6
+edge_fade = 0.35
+
+[sub_resource type="FogMaterial" id="FogMaterial_jfr6d"]
+density = 0.035
+albedo = Color(0.8, 0.86, 0.86, 1)
+height_falloff = 1.6
+edge_fade = 0.35
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vw5e5"]
+size = Vector3(40, 1, 40)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sqlpq"]
+size = Vector3(1, 3, 18)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sabwe"]
+size = Vector3(1, 3, 13.65)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5ar2f"]
+size = Vector3(4, 3, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dnu8h"]
+size = Vector3(11, 3, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rg5kn"]
+size = Vector3(7.25, 3, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mmrg0"]
+size = Vector3(0.53, 3, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ydk8r"]
+size = Vector3(0.53, 3, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_aowjy"]
+size = Vector3(1.42, 2.2, 0.32)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wdh60"]
+size = Vector3(5, 3, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_uydpw"]
+size = Vector3(1, 3, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ddg6v"]
+size = Vector3(1.65, 3, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ctevp"]
+size = Vector3(2.4, 3, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fltfr"]
+size = Vector3(1, 3, 7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8i65e"]
+size = Vector3(1, 3, 7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ksekr"]
+size = Vector3(6, 3, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bdub6"]
+size = Vector3(1.4, 0.8, 0.52)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4xto4"]
+size = Vector3(0.34, 0.5, 1.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ocher"]
+size = Vector3(1.05, 1.4, 3.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_d5n7f"]
+size = Vector3(0.95, 1.2, 3.95)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_50qn2"]
+size = Vector3(0.62, 0.8, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0ugx5"]
+size = Vector3(0.3, 1.4, 0.5)
+
+[node name="Tunnel" type="Node3D" unique_id=689619116]
+
+[node name="Shell" type="Node3D" parent="." unique_id=1412188852]
+
+[node name="vault_a_l" type="MeshInstance3D" parent="Shell" unique_id=236970723]
+material_override = ExtResource("1_2l2yq")
+mesh = ExtResource("2_qsn47")
+
+[node name="vault_a_r" type="MeshInstance3D" parent="Shell" unique_id=158461404]
+material_override = ExtResource("1_2l2yq")
+mesh = ExtResource("3_bacod")
+
+[node name="vault_b_l" type="MeshInstance3D" parent="Shell" unique_id=236289662]
+material_override = ExtResource("4_ckfgh")
+mesh = ExtResource("5_iaesx")
+
+[node name="vault_b_r" type="MeshInstance3D" parent="Shell" unique_id=1844095666]
+material_override = ExtResource("4_ckfgh")
+mesh = ExtResource("6_qt75a")
+
+[node name="vault_c_l" type="MeshInstance3D" parent="Shell" unique_id=1997929209]
+material_override = ExtResource("7_w3mke")
+mesh = ExtResource("8_a3gr4")
+
+[node name="vault_c_r" type="MeshInstance3D" parent="Shell" unique_id=1728709948]
+material_override = ExtResource("7_w3mke")
+mesh = ExtResource("9_8bsli")
+
+[node name="vault_r_l" type="MeshInstance3D" parent="Shell" unique_id=404251644]
+material_override = ExtResource("7_w3mke")
+mesh = ExtResource("10_iga64")
+
+[node name="vault_r_r" type="MeshInstance3D" parent="Shell" unique_id=673083457]
+material_override = ExtResource("7_w3mke")
+mesh = ExtResource("11_uhoom")
+
+[node name="floor_a" type="MeshInstance3D" parent="Shell" unique_id=314714887]
+material_override = ExtResource("12_5p6pf")
+mesh = ExtResource("13_r4ewr")
+
+[node name="floor_b" type="MeshInstance3D" parent="Shell" unique_id=178588955]
+material_override = ExtResource("12_5p6pf")
+mesh = ExtResource("14_cv6mw")
+
+[node name="floor_c" type="MeshInstance3D" parent="Shell" unique_id=1043572472]
+material_override = ExtResource("15_v51jx")
+mesh = ExtResource("16_6acvq")
+
+[node name="floor_r" type="MeshInstance3D" parent="Shell" unique_id=556985692]
+material_override = ExtResource("15_v51jx")
+mesh = ExtResource("17_4adjm")
+
+[node name="end_a_0" type="MeshInstance3D" parent="Shell" unique_id=1817605034]
+material_override = ExtResource("1_2l2yq")
+mesh = ExtResource("18_q6wgy")
+
+[node name="gate_out_0" type="MeshInstance3D" parent="Shell" unique_id=1028001685]
+material_override = ExtResource("4_ckfgh")
+mesh = ExtResource("19_juavf")
+
+[node name="gate_out_1" type="MeshInstance3D" parent="Shell" unique_id=1466079533]
+material_override = ExtResource("4_ckfgh")
+mesh = ExtResource("20_ebw4y")
+
+[node name="gate_out_2" type="MeshInstance3D" parent="Shell" unique_id=1303466108]
+material_override = ExtResource("4_ckfgh")
+mesh = ExtResource("21_csidr")
+
+[node name="gate_in_0" type="MeshInstance3D" parent="Shell" unique_id=418682545]
+material_override = ExtResource("7_w3mke")
+mesh = ExtResource("22_t4f0f")
+
+[node name="gate_in_1" type="MeshInstance3D" parent="Shell" unique_id=322747975]
+material_override = ExtResource("7_w3mke")
+mesh = ExtResource("23_04w32")
+
+[node name="gate_in_2" type="MeshInstance3D" parent="Shell" unique_id=1623272164]
+material_override = ExtResource("7_w3mke")
+mesh = ExtResource("24_1fv5p")
+
+[node name="end_c_0" type="MeshInstance3D" parent="Shell" unique_id=1636159389]
+material_override = ExtResource("7_w3mke")
+mesh = ExtResource("25_ows5v")
+
+[node name="room_front_0" type="MeshInstance3D" parent="Shell" unique_id=1130831430]
+material_override = ExtResource("7_w3mke")
+mesh = ExtResource("26_w6xl3")
+
+[node name="room_front_1" type="MeshInstance3D" parent="Shell" unique_id=1824955190]
+material_override = ExtResource("7_w3mke")
+mesh = ExtResource("27_s72uw")
+
+[node name="room_front_2" type="MeshInstance3D" parent="Shell" unique_id=1875557195]
+material_override = ExtResource("7_w3mke")
+mesh = ExtResource("28_0t0xo")
+
+[node name="room_back_0" type="MeshInstance3D" parent="Shell" unique_id=1925102986]
+material_override = ExtResource("7_w3mke")
+mesh = ExtResource("29_eenvq")
+
+[node name="jambs" type="MeshInstance3D" parent="Shell" unique_id=2045109633]
+material_override = ExtResource("30_trb2c")
+mesh = ExtResource("31_vv2uv")
+
+[node name="ribs" type="MeshInstance3D" parent="Shell" unique_id=1961804549]
+material_override = ExtResource("32_o2lis")
+mesh = ExtResource("33_cmg3n")
+
+[node name="seams" type="MeshInstance3D" parent="Shell" unique_id=2039973133]
+material_override = ExtResource("30_trb2c")
+mesh = ExtResource("34_fy484")
+
+[node name="seam_r" type="MeshInstance3D" parent="Shell" unique_id=78899554]
+material_override = ExtResource("30_trb2c")
+mesh = ExtResource("35_bea1k")
+
+[node name="gutter_water" type="MeshInstance3D" parent="Shell" unique_id=1574054162]
+layers = 2
+material_override = ExtResource("36_ld308")
+cast_shadow = 0
+gi_mode = 2
+mesh = ExtResource("37_8ko3h")
+
+[node name="Doors" type="Node3D" parent="." unique_id=708489601]
+
+[node name="door_frames" type="MeshInstance3D" parent="Doors" unique_id=1802044093]
+layers = 2
+material_override = ExtResource("38_qysym")
+mesh = ExtResource("39_g2iy5")
+
+[node name="door_start" type="MeshInstance3D" parent="Doors" unique_id=1319978487]
+transform = Transform3D(-1.96, 0, -1.0053619e-07, 0, 2.14, 0, 1.7134865e-07, 0, -1.15, 0, 1.075, 1.47)
+layers = 2
+material_override = ExtResource("40_sp07g")
+mesh = ExtResource("41_hcw4g")
+
+[node name="door_blast" type="MeshInstance3D" parent="Doors" unique_id=2035895523]
+transform = Transform3D(1.9453905, 0, 0.14014974, 0, 2.14, 0, -0.23886393, 0, 1.141428, 7.815143, 1.075, -14.01091)
+layers = 2
+material_override = ExtResource("40_sp07g")
+mesh = ExtResource("41_hcw4g")
+
+[node name="hinges" type="MeshInstance3D" parent="Doors" unique_id=629448145]
+layers = 2
+material_override = ExtResource("42_vk14r")
+mesh = ExtResource("43_1nq7l")
+
+[node name="door_end" type="MeshInstance3D" parent="Doors" unique_id=469301802]
+transform = Transform3D(-8.567432e-08, 0, -1.15, 0, 2.14, 0, 1.96, 0, -5.0268095e-08, 13.57, 1.075, -13.4)
+layers = 2
+material_override = ExtResource("40_sp07g")
+mesh = ExtResource("41_hcw4g")
+
+[node name="Lines" type="Node3D" parent="." unique_id=858018526]
+
+[node name="conduits" type="MeshInstance3D" parent="Lines" unique_id=1551951148]
+layers = 2
+material_override = ExtResource("44_e3x7y")
+gi_mode = 2
+mesh = ExtResource("45_257kb")
+
+[node name="clamps" type="MeshInstance3D" parent="Lines" unique_id=1539222054]
+layers = 2
+material_override = ExtResource("46_lq8dr")
+gi_mode = 2
+mesh = ExtResource("47_6wjqd")
+
+[node name="tray" type="MeshInstance3D" parent="Lines" unique_id=533326100]
+layers = 2
+material_override = ExtResource("46_lq8dr")
+gi_mode = 2
+mesh = ExtResource("48_i0loq")
+
+[node name="cables" type="MeshInstance3D" parent="Lines" unique_id=744047563]
+layers = 2
+material_override = ExtResource("49_d625q")
+gi_mode = 2
+mesh = ExtResource("50_87oi4")
+
+[node name="duct" type="MeshInstance3D" parent="Lines" unique_id=52911426]
+layers = 2
+material_override = ExtResource("51_qtbdx")
+mesh = ExtResource("52_nd43o")
+
+[node name="flanges" type="MeshInstance3D" parent="Lines" unique_id=2017976247]
+layers = 2
+material_override = ExtResource("51_qtbdx")
+gi_mode = 2
+mesh = ExtResource("53_tunok")
+
+[node name="hangers" type="MeshInstance3D" parent="Lines" unique_id=8802604]
+layers = 2
+material_override = ExtResource("42_vk14r")
+gi_mode = 2
+mesh = ExtResource("54_yygx4")
+
+[node name="grates" type="MeshInstance3D" parent="Lines" unique_id=403511497]
+layers = 2
+material_override = ExtResource("55_7plua")
+gi_mode = 2
+mesh = ExtResource("56_7yotj")
+
+[node name="Lamps" type="Node3D" parent="." unique_id=855541816]
+
+[node name="pend_a_iron" type="MeshInstance3D" parent="Lamps" unique_id=1218797886]
+layers = 4
+material_override = ExtResource("42_vk14r")
+gi_mode = 2
+mesh = ExtResource("57_u8gxf")
+
+[node name="pend_a_out" type="MeshInstance3D" parent="Lamps" unique_id=1090472439]
+layers = 4
+material_override = ExtResource("58_fu71s")
+gi_mode = 2
+mesh = ExtResource("59_bwic3")
+
+[node name="pend_a_in" type="MeshInstance3D" parent="Lamps" unique_id=254331528]
+layers = 4
+material_override = ExtResource("60_qiq86")
+gi_mode = 2
+mesh = ExtResource("61_mcl2m")
+
+[node name="pend_a_bulb" type="MeshInstance3D" parent="Lamps" unique_id=1191434227]
+layers = 4
+material_override = ExtResource("62_pbkmy")
+cast_shadow = 0
+gi_mode = 2
+mesh = ExtResource("63_rwqd8")
+
+[node name="cage_a1_base" type="MeshInstance3D" parent="Lamps" unique_id=1151457058]
+layers = 4
+material_override = ExtResource("42_vk14r")
+cast_shadow = 0
+gi_mode = 2
+mesh = ExtResource("64_a2mxx")
+
+[node name="cage_a1_cage" type="MeshInstance3D" parent="Lamps" unique_id=732583234]
+layers = 4
+material_override = ExtResource("42_vk14r")
+gi_mode = 2
+mesh = ExtResource("65_dyiek")
+
+[node name="cage_a1_glass" type="MeshInstance3D" parent="Lamps" unique_id=1698217149]
+layers = 4
+material_override = ExtResource("66_cvhto")
+cast_shadow = 0
+gi_mode = 2
+mesh = ExtResource("67_r24qf")
+
+[node name="cage_a2_base" type="MeshInstance3D" parent="Lamps" unique_id=1075149490]
+layers = 4
+material_override = ExtResource("42_vk14r")
+cast_shadow = 0
+gi_mode = 2
+mesh = ExtResource("68_o0ebf")
+
+[node name="cage_a2_cage" type="MeshInstance3D" parent="Lamps" unique_id=614259865]
+layers = 4
+material_override = ExtResource("42_vk14r")
+gi_mode = 2
+mesh = ExtResource("69_wnq1y")
+
+[node name="cage_a2_glass" type="MeshInstance3D" parent="Lamps" unique_id=1984807371]
+layers = 4
+material_override = ExtResource("66_cvhto")
+cast_shadow = 0
+gi_mode = 2
+mesh = ExtResource("70_p0bbr")
+
+[node name="cage_b_base" type="MeshInstance3D" parent="Lamps" unique_id=998770343]
+layers = 4
+material_override = ExtResource("42_vk14r")
+cast_shadow = 0
+gi_mode = 2
+mesh = ExtResource("71_cksl8")
+
+[node name="cage_b_cage" type="MeshInstance3D" parent="Lamps" unique_id=1953493662]
+layers = 4
+material_override = ExtResource("42_vk14r")
+gi_mode = 2
+mesh = ExtResource("72_vu66k")
+
+[node name="cage_b_glass" type="MeshInstance3D" parent="Lamps" unique_id=1676328641]
+layers = 4
+material_override = ExtResource("73_n0k1u")
+cast_shadow = 0
+gi_mode = 2
+mesh = ExtResource("74_27sg5")
+
+[node name="cage_b2_base" type="MeshInstance3D" parent="Lamps" unique_id=1739314670]
+layers = 4
+material_override = ExtResource("42_vk14r")
+cast_shadow = 0
+gi_mode = 2
+mesh = ExtResource("75_0msus")
+
+[node name="cage_b2_cage" type="MeshInstance3D" parent="Lamps" unique_id=225755758]
+layers = 4
+material_override = ExtResource("42_vk14r")
+gi_mode = 2
+mesh = ExtResource("76_7ejue")
+
+[node name="cage_b2_glass" type="MeshInstance3D" parent="Lamps" unique_id=170480311]
+layers = 4
+material_override = ExtResource("66_cvhto")
+cast_shadow = 0
+gi_mode = 2
+mesh = ExtResource("77_raqyv")
+
+[node name="cage_red_base" type="MeshInstance3D" parent="Lamps" unique_id=59244935]
+layers = 4
+material_override = ExtResource("42_vk14r")
+cast_shadow = 0
+gi_mode = 2
+mesh = ExtResource("78_1wljx")
+
+[node name="cage_red_cage" type="MeshInstance3D" parent="Lamps" unique_id=689306317]
+layers = 4
+material_override = ExtResource("42_vk14r")
+gi_mode = 2
+mesh = ExtResource("79_f2tbo")
+
+[node name="cage_red_glass" type="MeshInstance3D" parent="Lamps" unique_id=227128750]
+layers = 4
+material_override = ExtResource("80_ifuh7")
+cast_shadow = 0
+gi_mode = 2
+mesh = ExtResource("81_4pwi8")
+
+[node name="pend_r_iron" type="MeshInstance3D" parent="Lamps" unique_id=2075892353]
+layers = 4
+material_override = ExtResource("42_vk14r")
+gi_mode = 2
+mesh = ExtResource("82_pr3p5")
+
+[node name="pend_r_out" type="MeshInstance3D" parent="Lamps" unique_id=1005984916]
+layers = 4
+material_override = ExtResource("58_fu71s")
+gi_mode = 2
+mesh = ExtResource("83_i5nql")
+
+[node name="pend_r_in" type="MeshInstance3D" parent="Lamps" unique_id=35667610]
+layers = 4
+material_override = ExtResource("60_qiq86")
+gi_mode = 2
+mesh = ExtResource("84_7123c")
+
+[node name="pend_r_bulb" type="MeshInstance3D" parent="Lamps" unique_id=1272187922]
+layers = 4
+material_override = ExtResource("62_pbkmy")
+cast_shadow = 0
+gi_mode = 2
+mesh = ExtResource("85_tsw4a")
+
+[node name="Lights" type="Node3D" parent="." unique_id=2067766038]
+
+[node name="Pendant" type="OmniLight3D" parent="Lights" unique_id=145674110]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.175, -6.6)
+light_color = Color(1, 0.885, 0.745, 1)
+light_energy = 2.5
+light_size = 0.03
+light_specular = 0.8
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 2.2
+shadow_blur = 1.2
+omni_range = 8.0
+omni_attenuation = 1.35
+
+[node name="Flicker" type="OmniLight3D" parent="Lights" unique_id=1898215470]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 2.475, -13.4)
+light_color = Color(1, 0.89, 0.76, 1)
+light_energy = 2.85
+light_size = 0.02
+light_specular = 0.8
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 2.2
+shadow_blur = 1.2
+omni_range = 7.2
+omni_attenuation = 1.35
+
+[node name="Emergency" type="OmniLight3D" parent="Lights" unique_id=1514249969]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.57, 2.34, -13.4)
+light_color = Color(1, 0.1, 0.055, 1)
+light_energy = 0.85
+light_volumetric_fog_energy = 1.2
+light_specular = 0.8
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 2.2
+shadow_blur = 1.2
+omni_range = 6.6
+omni_attenuation = 1.35
+
+[node name="RoomLamp" type="OmniLight3D" parent="Lights" unique_id=1401454172]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 2.185, -18)
+light_color = Color(1, 0.875, 0.73, 1)
+light_energy = 2.6
+light_volumetric_fog_energy = 0.9
+light_size = 0.03
+light_specular = 0.8
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 2.2
+shadow_blur = 1.2
+omni_range = 5.8
+omni_attenuation = 1.35
+
+[node name="Things" type="Node3D" parent="." unique_id=1264579454]
+
+[node name="bench" type="MeshInstance3D" parent="Things" unique_id=2081167362]
+layers = 2
+material_override = ExtResource("86_bvpta")
+mesh = ExtResource("87_hopsa")
+
+[node name="bench_legs" type="MeshInstance3D" parent="Things" unique_id=661495055]
+layers = 2
+material_override = ExtResource("42_vk14r")
+gi_mode = 2
+mesh = ExtResource("88_gx8dj")
+
+[node name="mugs" type="MeshInstance3D" parent="Things" unique_id=681162684]
+layers = 2
+material_override = ExtResource("89_23oub")
+gi_mode = 2
+mesh = ExtResource("90_x7nxs")
+
+[node name="mug_rims" type="MeshInstance3D" parent="Things" unique_id=717014489]
+layers = 2
+material_override = ExtResource("91_n6c5s")
+gi_mode = 2
+mesh = ExtResource("92_oqvu3")
+
+[node name="bench_mask" type="MeshInstance3D" parent="Things" unique_id=1139226644]
+transform = Transform3D(0.1632946, -0.31849676, 0.038661454, 0, 0.043380983, 0.3573767, -0.32083467, -0.16210467, 0.019677443, 1.1, 0.505, -7.25)
+layers = 2
+material_override = ExtResource("93_oy76u")
+gi_mode = 2
+mesh = ExtResource("94_l800w")
+
+[node name="tank" type="MeshInstance3D" parent="Things" unique_id=693554005]
+material_override = ExtResource("30_trb2c")
+mesh = ExtResource("95_13cfh")
+
+[node name="tank_water" type="MeshInstance3D" parent="Things" unique_id=709503077]
+layers = 2
+material_override = ExtResource("36_ld308")
+cast_shadow = 0
+gi_mode = 2
+mesh = ExtResource("96_0jmhh")
+
+[node name="tap" type="MeshInstance3D" parent="Things" unique_id=523238304]
+layers = 2
+material_override = ExtResource("91_n6c5s")
+gi_mode = 2
+mesh = ExtResource("97_igbd2")
+
+[node name="planks" type="MeshInstance3D" parent="Things" unique_id=1724236982]
+layers = 2
+material_override = ExtResource("86_bvpta")
+mesh = ExtResource("98_52s5j")
+
+[node name="phone" type="MeshInstance3D" parent="Things" unique_id=1849262089]
+transform = Transform3D(-1.57361e-08, 0, 0.36, 0, 0.36, 0, -0.36, 0, -1.57361e-08, -1.235, 1.42, -5)
+layers = 2
+material_override = ExtResource("99_aeofe")
+gi_mode = 2
+mesh = ExtResource("100_im6h3")
+
+[node name="Room" type="Node3D" parent="." unique_id=1494073974]
+
+[node name="plinths" type="MeshInstance3D" parent="Room" unique_id=957874713]
+material_override = ExtResource("30_trb2c")
+mesh = ExtResource("101_p71m6")
+
+[node name="blower1" type="MeshInstance3D" parent="Room" unique_id=25262465]
+transform = Transform3D(-5.2453668e-08, 0, 1.2, 0, 1.2, 0, -1.2, 0, -5.2453668e-08, 10.02, 0.7572, -17.25)
+layers = 2
+material_override = ExtResource("102_idfhq")
+mesh = ExtResource("103_l03vg")
+
+[node name="blower2" type="MeshInstance3D" parent="Room" unique_id=457862077]
+transform = Transform3D(-5.2453668e-08, 0, 1.2, 0, 1.2, 0, -1.2, 0, -5.2453668e-08, 10.02, 0.7572, -19.55)
+layers = 2
+material_override = ExtResource("102_idfhq")
+mesh = ExtResource("103_l03vg")
+
+[node name="drum1" type="MeshInstance3D" parent="Room" unique_id=1715406651]
+transform = Transform3D(-0.010417503, 0, -0.919941, 0, 0.92, 0, 0.919941, 0, -0.010417503, 12.98, 0.56, -16.42)
+layers = 2
+material_override = ExtResource("104_p3cno")
+mesh = ExtResource("105_20oap")
+
+[node name="drum2" type="MeshInstance3D" parent="Room" unique_id=1432671735]
+transform = Transform3D(-0.032895997, 0, -0.91941166, 0, 0.92, 0, 0.91941166, 0, -0.032895997, 12.98, 0.56, -17.44)
+layers = 2
+material_override = ExtResource("104_p3cno")
+mesh = ExtResource("105_20oap")
+
+[node name="drum3" type="MeshInstance3D" parent="Room" unique_id=526333128]
+transform = Transform3D(0.01651499, 0, -0.9198518, 0, 0.92, 0, 0.9198518, 0, 0.01651499, 12.98, 0.56, -18.46)
+layers = 2
+material_override = ExtResource("104_p3cno")
+mesh = ExtResource("105_20oap")
+
+[node name="drum4" type="MeshInstance3D" parent="Room" unique_id=1186689351]
+transform = Transform3D(0.034711197, 0, -0.91934496, 0, 0.92, 0, 0.91934496, 0, 0.034711197, 12.98, 0.56, -19.48)
+layers = 2
+material_override = ExtResource("104_p3cno")
+mesh = ExtResource("105_20oap")
+
+[node name="room_pipes" type="MeshInstance3D" parent="Room" unique_id=104594796]
+layers = 2
+material_override = ExtResource("91_n6c5s")
+mesh = ExtResource("106_rsybq")
+
+[node name="room_ducts" type="MeshInstance3D" parent="Room" unique_id=601205699]
+layers = 2
+material_override = ExtResource("51_qtbdx")
+mesh = ExtResource("107_lkf86")
+
+[node name="room_flanges" type="MeshInstance3D" parent="Room" unique_id=740325751]
+layers = 2
+material_override = ExtResource("42_vk14r")
+gi_mode = 2
+mesh = ExtResource("108_uvxn2")
+
+[node name="valve1" type="MeshInstance3D" parent="Room" unique_id=1945992048]
+transform = Transform3D(-2.7101061e-08, 0, 0.42, 0, 0.42, 0, -0.62, 0, -1.8358783e-08, 12.98, 1.66, -16.02)
+layers = 2
+material_override = ExtResource("109_auok3")
+mesh = ExtResource("110_vppk0")
+
+[node name="valve2" type="MeshInstance3D" parent="Room" unique_id=856454227]
+transform = Transform3D(-2.7101061e-08, 0, 0.42, 0, 0.42, 0, -0.62, 0, -1.8358783e-08, 12.98, 1.66, -19.9)
+layers = 2
+material_override = ExtResource("109_auok3")
+mesh = ExtResource("110_vppk0")
+
+[node name="valve3" type="MeshInstance3D" parent="Room" unique_id=600772905]
+transform = Transform3D(-2.4041263e-08, -0.5, 0, 0.55, -2.1855694e-08, 0, 0, 0, 0.5, 9.86, 1.62, -17.23)
+layers = 2
+material_override = ExtResource("109_auok3")
+mesh = ExtResource("110_vppk0")
+
+[node name="rack_mask0" type="MeshInstance3D" parent="Room" unique_id=1418232499]
+transform = Transform3D(0.4385396, 0, -0.03581924, 0, 0.44, 0, 0.03581924, 0, 0.4385396, 10.31, 1.5, -21.22)
+layers = 2
+material_override = ExtResource("93_oy76u")
+gi_mode = 2
+mesh = ExtResource("94_l800w")
+
+[node name="rack_mask1" type="MeshInstance3D" parent="Room" unique_id=223869807]
+transform = Transform3D(0.43999088, 0, -0.0028350258, 0, 0.44, 0, 0.0028350258, 0, 0.43999088, 10.77, 1.5, -21.22)
+layers = 2
+material_override = ExtResource("93_oy76u")
+gi_mode = 2
+mesh = ExtResource("94_l800w")
+
+[node name="rack_mask3" type="MeshInstance3D" parent="Room" unique_id=1098177093]
+transform = Transform3D(0.43559808, 0, 0.06208307, 0, 0.44, 0, -0.06208307, 0, 0.43559808, 11.69, 1.5, -21.22)
+layers = 2
+material_override = ExtResource("93_oy76u")
+gi_mode = 2
+mesh = ExtResource("94_l800w")
+
+[node name="room_wood" type="MeshInstance3D" parent="Room" unique_id=202199739]
+layers = 2
+material_override = ExtResource("86_bvpta")
+mesh = ExtResource("111_rgwte")
+
+[node name="room_iron" type="MeshInstance3D" parent="Room" unique_id=1227779621]
+layers = 2
+material_override = ExtResource("42_vk14r")
+gi_mode = 2
+mesh = ExtResource("112_o5l1v")
+
+[node name="switchboard" type="MeshInstance3D" parent="Room" unique_id=1734143631]
+transform = Transform3D(-0.78, 0, -6.818976e-08, 0, 0.78, 0, 6.818976e-08, 0, -0.78, 12.35, 1.42, -15.31)
+layers = 2
+material_override = ExtResource("113_d44cs")
+mesh = ExtResource("114_3damp")
+
+[node name="room_conduit" type="MeshInstance3D" parent="Room" unique_id=310537500]
+layers = 2
+material_override = ExtResource("44_e3x7y")
+gi_mode = 2
+mesh = ExtResource("115_tgtiv")
+
+[node name="Decals" type="Node3D" parent="." unique_id=897026722]
+
+[node name="字_3号口" type="Decal" parent="Decals" unique_id=136590051]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, -1.35, 1.62, -0.6)
+size = Vector3(0.95, 0.24, 0.475)
+texture_albedo = ExtResource("116_jm3ou")
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="字_箭头" type="Decal" parent="Decals" unique_id=1129330535]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, -1.35, 1.4, -2)
+size = Vector3(0.62, 0.24, 0.194)
+texture_albedo = ExtResource("117_drc5n")
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="字_战时通风" type="Decal" parent="Decals" unique_id=1408447117]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, -1.35, 1.5, -8)
+size = Vector3(0.8, 0.24, 0.2)
+texture_albedo = ExtResource("118_oqcd0")
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="字_禁止烟火" type="Decal" parent="Decals" unique_id=1096872834]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 12.2, 1.5, -12.05)
+size = Vector3(0.92, 0.24, 0.23)
+texture_albedo = ExtResource("119_0ajux")
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="字_蓄水池" type="Decal" parent="Decals" unique_id=832398410]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 2.65, 0.42, -12.55)
+size = Vector3(0.62, 0.24, 0.155)
+texture_albedo = ExtResource("120_ia0av")
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="字_门号" type="Decal" parent="Decals" unique_id=1886179114]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 8.6, 2.23, -13.4)
+size = Vector3(0.62, 0.24, 0.2325)
+texture_albedo = ExtResource("121_jgssk")
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="字_门号2" type="Decal" parent="Decals" unique_id=1801042402]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 13.7, 2.36, -12.78)
+size = Vector3(0.4, 0.24, 0.15)
+texture_albedo = ExtResource("122_jwcdp")
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="字_07" type="Decal" parent="Decals" unique_id=947425994]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 1.35, 0.92, -9.9)
+size = Vector3(0.3, 0.24, 0.3)
+texture_albedo = ExtResource("123_5jfsf")
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="字_箭头2" type="Decal" parent="Decals" unique_id=1215399251]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 5, 1.45, -14.75)
+size = Vector3(0.62, 0.24, 0.194)
+texture_albedo = ExtResource("117_drc5n")
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="湿_a" type="Decal" parent="Decals" unique_id=1576073325]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, -1.35, 1.25, -3.6)
+size = Vector3(1.5, 0.7, 2.2)
+texture_albedo = ExtResource("124_100ox")
+albedo_mix = 0.42
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="碱_a" type="Decal" parent="Decals" unique_id=731979748]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, -1.35, 1.25, -3.6)
+size = Vector3(1.5, 0.7, 2.2)
+texture_albedo = ExtResource("125_tb4vm")
+modulate = Color(0.9, 0.91, 0.89, 1)
+albedo_mix = 0.62
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="湿_b" type="Decal" parent="Decals" unique_id=222922266]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 1.35, 1.15, -4.3)
+size = Vector3(1.3, 0.7, 2.1)
+texture_albedo = ExtResource("126_0goo5")
+albedo_mix = 0.42
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="碱_b" type="Decal" parent="Decals" unique_id=502257728]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 1.35, 1.15, -4.3)
+size = Vector3(1.3, 0.7, 2.1)
+texture_albedo = ExtResource("127_k3yj3")
+modulate = Color(0.9, 0.91, 0.89, 1)
+albedo_mix = 0.62
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="湿_c" type="Decal" parent="Decals" unique_id=53472592]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, -1.35, 1.2, -10.4)
+size = Vector3(1.7, 0.7, 2.3)
+texture_albedo = ExtResource("126_0goo5")
+albedo_mix = 0.42
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="碱_c" type="Decal" parent="Decals" unique_id=1608557182]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, -1.35, 1.2, -10.4)
+size = Vector3(1.7, 0.7, 2.3)
+texture_albedo = ExtResource("127_k3yj3")
+modulate = Color(0.9, 0.91, 0.89, 1)
+albedo_mix = 0.62
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="湿_d" type="Decal" parent="Decals" unique_id=1455844494]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 1.35, 1.05, -11.2)
+size = Vector3(1.1, 0.7, 2)
+texture_albedo = ExtResource("124_100ox")
+albedo_mix = 0.42
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="碱_d" type="Decal" parent="Decals" unique_id=1907359538]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 1.35, 1.05, -11.2)
+size = Vector3(1.1, 0.7, 2)
+texture_albedo = ExtResource("125_tb4vm")
+modulate = Color(0.9, 0.91, 0.89, 1)
+albedo_mix = 0.62
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="湿_e" type="Decal" parent="Decals" unique_id=1905236050]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.4, 1.2, -14.75)
+size = Vector3(1.9, 0.7, 2.3)
+texture_albedo = ExtResource("124_100ox")
+albedo_mix = 0.42
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="碱_e" type="Decal" parent="Decals" unique_id=1586943084]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.4, 1.2, -14.75)
+size = Vector3(1.9, 0.7, 2.3)
+texture_albedo = ExtResource("125_tb4vm")
+modulate = Color(0.9, 0.91, 0.89, 1)
+albedo_mix = 0.62
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="湿_f" type="Decal" parent="Decals" unique_id=1373937497]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 4.6, 1.15, -12.05)
+size = Vector3(1.6, 0.7, 2.1)
+texture_albedo = ExtResource("126_0goo5")
+albedo_mix = 0.42
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="碱_f" type="Decal" parent="Decals" unique_id=226183606]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 4.6, 1.15, -12.05)
+size = Vector3(1.6, 0.7, 2.1)
+texture_albedo = ExtResource("127_k3yj3")
+modulate = Color(0.9, 0.91, 0.89, 1)
+albedo_mix = 0.62
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="湿_g" type="Decal" parent="Decals" unique_id=726585532]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 6, 1.2, -14.75)
+size = Vector3(1.4, 0.7, 2.2)
+texture_albedo = ExtResource("126_0goo5")
+albedo_mix = 0.42
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="碱_g" type="Decal" parent="Decals" unique_id=189586588]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 6, 1.2, -14.75)
+size = Vector3(1.4, 0.7, 2.2)
+texture_albedo = ExtResource("127_k3yj3")
+modulate = Color(0.9, 0.91, 0.89, 1)
+albedo_mix = 0.62
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="湿_h" type="Decal" parent="Decals" unique_id=1403597379]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 9.6, 1.15, -12.05)
+size = Vector3(1, 0.7, 1.9)
+texture_albedo = ExtResource("124_100ox")
+albedo_mix = 0.42
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="碱_h" type="Decal" parent="Decals" unique_id=443110991]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 9.6, 1.15, -12.05)
+size = Vector3(1, 0.7, 1.9)
+texture_albedo = ExtResource("125_tb4vm")
+modulate = Color(0.9, 0.91, 0.89, 1)
+albedo_mix = 0.62
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="湿_i" type="Decal" parent="Decals" unique_id=764951520]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 9.3, 1.3, -20.6)
+size = Vector3(1.2, 0.7, 2.2)
+texture_albedo = ExtResource("124_100ox")
+albedo_mix = 0.42
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="碱_i" type="Decal" parent="Decals" unique_id=1505432186]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 9.3, 1.3, -20.6)
+size = Vector3(1.2, 0.7, 2.2)
+texture_albedo = ExtResource("125_tb4vm")
+modulate = Color(0.9, 0.91, 0.89, 1)
+albedo_mix = 0.62
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="湿_j" type="Decal" parent="Decals" unique_id=197974874]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 9.95, 1.4, -21.35)
+size = Vector3(0.9, 0.7, 2.4)
+texture_albedo = ExtResource("126_0goo5")
+albedo_mix = 0.42
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="碱_j" type="Decal" parent="Decals" unique_id=1131325637]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 9.95, 1.4, -21.35)
+size = Vector3(0.9, 0.7, 2.4)
+texture_albedo = ExtResource("127_k3yj3")
+modulate = Color(0.9, 0.91, 0.89, 1)
+albedo_mix = 0.62
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="墙根碱_0" type="Decal" parent="Decals" unique_id=1835573635]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, -1.35, 0.24, -1.6)
+size = Vector3(1.9, 0.24, 0.55)
+texture_albedo = ExtResource("128_mj6nv")
+albedo_mix = 0.75
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="墙根碱_1" type="Decal" parent="Decals" unique_id=1540915686]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 1.35, 0.24, -2.6)
+size = Vector3(2.1, 0.24, 0.55)
+texture_albedo = ExtResource("128_mj6nv")
+albedo_mix = 0.75
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="墙根碱_2" type="Decal" parent="Decals" unique_id=2102726631]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, -1.35, 0.24, -6.4)
+size = Vector3(2.3, 0.24, 0.55)
+texture_albedo = ExtResource("128_mj6nv")
+albedo_mix = 0.75
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="墙根碱_3" type="Decal" parent="Decals" unique_id=1705025059]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 1.35, 0.24, -9)
+size = Vector3(2.4, 0.24, 0.55)
+texture_albedo = ExtResource("128_mj6nv")
+albedo_mix = 0.75
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="墙根碱_4" type="Decal" parent="Decals" unique_id=1545461419]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 2.6, 0.24, -14.75)
+size = Vector3(2.4, 0.24, 0.55)
+texture_albedo = ExtResource("128_mj6nv")
+albedo_mix = 0.75
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="墙根碱_5" type="Decal" parent="Decals" unique_id=251013408]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 6.9, 0.24, -12.05)
+size = Vector3(2.2, 0.24, 0.55)
+texture_albedo = ExtResource("128_mj6nv")
+albedo_mix = 0.75
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="墙根碱_6" type="Decal" parent="Decals" unique_id=1156467563]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 12.4, 0.24, -12.05)
+size = Vector3(2, 0.24, 0.55)
+texture_albedo = ExtResource("128_mj6nv")
+albedo_mix = 0.75
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="墙根碱_7" type="Decal" parent="Decals" unique_id=1537879511]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 9.3, 0.24, -16.4)
+size = Vector3(1.8, 0.24, 0.55)
+texture_albedo = ExtResource("128_mj6nv")
+albedo_mix = 0.75
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="锈_0" type="Decal" parent="Decals" unique_id=1608971454]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 1.35, 1.02, -1.65)
+size = Vector3(0.24, 0.3, 0.95)
+texture_albedo = ExtResource("129_akw0u")
+albedo_mix = 0.92
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="锈_1" type="Decal" parent="Decals" unique_id=385106461]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 1.35, 1, -6.62)
+size = Vector3(0.22, 0.3, 0.85)
+texture_albedo = ExtResource("130_0an5f")
+albedo_mix = 0.92
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="锈_2" type="Decal" parent="Decals" unique_id=317783840]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 1.35, 0.95, -10.95)
+size = Vector3(0.26, 0.3, 1)
+texture_albedo = ExtResource("129_akw0u")
+albedo_mix = 0.92
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="锈_3" type="Decal" parent="Decals" unique_id=1428232597]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, -1.35, 0.98, -5)
+size = Vector3(0.24, 0.3, 0.8)
+texture_albedo = ExtResource("130_0an5f")
+albedo_mix = 0.92
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="锈_4" type="Decal" parent="Decals" unique_id=930120545]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, -1.35, 1.35, -8.95)
+size = Vector3(0.2, 0.6, 1.5)
+texture_albedo = ExtResource("131_guf12")
+albedo_mix = 0.92
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="锈_5" type="Decal" parent="Decals" unique_id=873562834]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, -1.35, 1.3, -5.9)
+size = Vector3(0.22, 0.6, 1.5)
+texture_albedo = ExtResource("129_akw0u")
+albedo_mix = 0.92
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="锈_6" type="Decal" parent="Decals" unique_id=1909906003]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 1.35, 1.3, -5.35)
+size = Vector3(0.16, 0.6, 1.4)
+texture_albedo = ExtResource("131_guf12")
+albedo_mix = 0.92
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="锈_7" type="Decal" parent="Decals" unique_id=2069420789]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 2.72, 1, -12.05)
+size = Vector3(0.24, 0.3, 0.9)
+texture_albedo = ExtResource("129_akw0u")
+albedo_mix = 0.92
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="锈_8" type="Decal" parent="Decals" unique_id=400717903]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 7.12, 1, -12.05)
+size = Vector3(0.24, 0.3, 0.9)
+texture_albedo = ExtResource("130_0an5f")
+albedo_mix = 0.92
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="锈_9" type="Decal" parent="Decals" unique_id=148324739]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 8.6, 1.25, -14.26)
+size = Vector3(0.22, 0.6, 1)
+texture_albedo = ExtResource("129_akw0u")
+albedo_mix = 0.92
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="锈_10" type="Decal" parent="Decals" unique_id=656694854]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 8.6, 0.22, -14.2)
+size = Vector3(0.26, 0.3, 0.42)
+texture_albedo = ExtResource("130_0an5f")
+albedo_mix = 0.92
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="锈_11" type="Decal" parent="Decals" unique_id=1109541014]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 8.6, 1.1, -12.68)
+size = Vector3(0.2, 0.3, 1.5)
+texture_albedo = ExtResource("131_guf12")
+albedo_mix = 0.92
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="锈_12" type="Decal" parent="Decals" unique_id=1854620637]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 9.05, 1.1, -14.1)
+size = Vector3(0.24, 0.3, 1.6)
+texture_albedo = ExtResource("130_0an5f")
+albedo_mix = 0.92
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="锈_13" type="Decal" parent="Decals" unique_id=624739478]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 13.7, 1.3, -12.48)
+size = Vector3(0.26, 0.6, 1.7)
+texture_albedo = ExtResource("129_akw0u")
+albedo_mix = 0.92
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="锈_14" type="Decal" parent="Decals" unique_id=782250249]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 13.7, 1.2, -14.34)
+size = Vector3(0.22, 0.6, 1.7)
+texture_albedo = ExtResource("130_0an5f")
+albedo_mix = 0.92
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="锈_15" type="Decal" parent="Decals" unique_id=1987968979]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, -0.95, 1.2, 1.6)
+size = Vector3(0.26, 0.6, 1.7)
+texture_albedo = ExtResource("129_akw0u")
+albedo_mix = 0.92
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="锈_16" type="Decal" parent="Decals" unique_id=1672895325]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 0.95, 1.1, 1.6)
+size = Vector3(0.24, 0.3, 1.6)
+texture_albedo = ExtResource("130_0an5f")
+albedo_mix = 0.92
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="锈_17" type="Decal" parent="Decals" unique_id=216030562]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 13.5, 1, -17.2)
+size = Vector3(0.3, 0.3, 1.2)
+texture_albedo = ExtResource("130_0an5f")
+albedo_mix = 0.92
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="锈_18" type="Decal" parent="Decals" unique_id=897375775]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 13.5, 1, -19.3)
+size = Vector3(0.3, 0.3, 1.3)
+texture_albedo = ExtResource("129_akw0u")
+albedo_mix = 0.92
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="锈_19" type="Decal" parent="Decals" unique_id=315111078]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 10.3, 1.2, -21.35)
+size = Vector3(0.2, 0.6, 0.9)
+texture_albedo = ExtResource("131_guf12")
+albedo_mix = 0.92
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="锈_20" type="Decal" parent="Decals" unique_id=572940872]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 11.3, 1.2, -21.35)
+size = Vector3(0.2, 0.6, 0.9)
+texture_albedo = ExtResource("129_akw0u")
+albedo_mix = 0.92
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="锈_21" type="Decal" parent="Decals" unique_id=1688169386]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 2.65, 0.36, -12.55)
+size = Vector3(0.1, 0.3, 0.6)
+texture_albedo = ExtResource("131_guf12")
+albedo_mix = 0.92
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="滴圈_0" type="Decal" parent="Decals" unique_id=510492126]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.4, 0, -20.4)
+size = Vector3(0.7, 0.24, 0.7)
+texture_albedo = ExtResource("132_ixk21")
+albedo_mix = 0.7
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="滴圈_1" type="Decal" parent="Decals" unique_id=281942711]
+transform = Transform3D(0.26749888, 0, 0.9635582, 0, 1, 0, -0.9635582, 0, 0.26749888, 12.2, 0, -16.1)
+size = Vector3(0.7, 0.24, 0.7)
+texture_albedo = ExtResource("132_ixk21")
+albedo_mix = 0.7
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="滴圈_2" type="Decal" parent="Decals" unique_id=1063848913]
+transform = Transform3D(-0.8568887, 0, 0.51550144, 0, 1, 0, -0.51550144, 0, -0.8568887, 12.9, 0, -13.9)
+size = Vector3(0.7, 0.24, 0.7)
+texture_albedo = ExtResource("132_ixk21")
+albedo_mix = 0.7
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="熏_0" type="Decal" parent="Decals" unique_id=1703193295]
+transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 0, 2.6, -1.6)
+size = Vector3(0.9, 0.3, 0.9)
+texture_albedo = ExtResource("133_hqani")
+albedo_mix = 0.8
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="熏_1" type="Decal" parent="Decals" unique_id=2068950954]
+transform = Transform3D(-0.62161, 0, -0.7833269, 0, -1, 0, -0.7833269, 0, 0.62161, 0, 2.6, -6.6)
+size = Vector3(0.9, 0.3, 0.9)
+texture_albedo = ExtResource("133_hqani")
+albedo_mix = 0.8
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="熏_2" type="Decal" parent="Decals" unique_id=595273170]
+transform = Transform3D(0.22720204, 0, -0.9738476, 0, -1, 0, -0.9738476, 0, -0.22720204, 0, 2.6, -10.9)
+size = Vector3(0.9, 0.3, 0.9)
+texture_albedo = ExtResource("133_hqani")
+albedo_mix = 0.8
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="熏_3" type="Decal" parent="Decals" unique_id=398501549]
+transform = Transform3D(0.90407217, 0, -0.42737985, 0, -1, 0, -0.42737985, 0, -0.90407217, 2.7, 2.6, -13.4)
+size = Vector3(0.9, 0.3, 0.9)
+texture_albedo = ExtResource("133_hqani")
+albedo_mix = 0.8
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="熏_4" type="Decal" parent="Decals" unique_id=605171667]
+transform = Transform3D(0.89675844, 0, 0.44252035, 0, -1, 0, 0.44252035, 0, -0.89675844, 7.1, 2.6, -13.4)
+size = Vector3(0.9, 0.3, 0.9)
+texture_albedo = ExtResource("133_hqani")
+albedo_mix = 0.8
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="熏_5" type="Decal" parent="Decals" unique_id=519325233]
+transform = Transform3D(0.2107958, 0, 0.9775301, 0, -1, 0, 0.9775301, 0, -0.2107958, 11.4, 2.8, -18)
+size = Vector3(0.9, 0.3, 0.9)
+texture_albedo = ExtResource("133_hqani")
+albedo_mix = 0.8
+normal_fade = 0.35
+upper_fade = 0.02
+lower_fade = 0.02
+cull_mask = 1
+
+[node name="Signs" type="Node3D" parent="." unique_id=149064931]
+
+[node name="牌_机房" type="MeshInstance3D" parent="Signs" unique_id=592111977]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 2.12, -14.5)
+layers = 2
+material_override = SubResource("StandardMaterial3D_ng8r4")
+cast_shadow = 0
+gi_mode = 2
+mesh = ExtResource("135_g11xp")
+
+[node name="牌_机房_back" type="MeshInstance3D" parent="Signs" unique_id=699177849]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 2.12, -14.5)
+layers = 2
+material_override = ExtResource("42_vk14r")
+gi_mode = 2
+mesh = ExtResource("136_yso68")
+
+[node name="牌_通道" type="MeshInstance3D" parent="Signs" unique_id=205151921]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 1.7, -14.728)
+layers = 2
+material_override = SubResource("StandardMaterial3D_svyq6")
+cast_shadow = 0
+gi_mode = 2
+mesh = ExtResource("138_ho7wp")
+
+[node name="牌_通道_back" type="MeshInstance3D" parent="Signs" unique_id=1030252994]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 1.7, -14.728)
+layers = 2
+material_override = ExtResource("42_vk14r")
+gi_mode = 2
+mesh = ExtResource("139_01t1h")
+
+[node name="牌_有电" type="MeshInstance3D" parent="Signs" unique_id=1535187685]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 12.92, 1.6, -15.172)
+layers = 2
+material_override = SubResource("StandardMaterial3D_y88m8")
+cast_shadow = 0
+gi_mode = 2
+mesh = ExtResource("141_m7rws")
+
+[node name="牌_有电_back" type="MeshInstance3D" parent="Signs" unique_id=831950184]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 12.92, 1.6, -15.172)
+layers = 2
+material_override = ExtResource("42_vk14r")
+gi_mode = 2
+mesh = ExtResource("142_cfxr4")
+
+[node name="牌_面具" type="MeshInstance3D" parent="Signs" unique_id=478783669]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 1.9, -21.328)
+layers = 2
+material_override = SubResource("StandardMaterial3D_a7xl3")
+cast_shadow = 0
+gi_mode = 2
+mesh = ExtResource("144_vgwvu")
+
+[node name="牌_面具_back" type="MeshInstance3D" parent="Signs" unique_id=110931658]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 1.9, -21.328)
+layers = 2
+material_override = ExtResource("42_vk14r")
+gi_mode = 2
+mesh = ExtResource("145_cppdx")
+
+[node name="牌_滤毒" type="MeshInstance3D" parent="Signs" unique_id=625937818]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 12.925, 1.4, -17.44)
+layers = 2
+material_override = SubResource("StandardMaterial3D_iqtp2")
+cast_shadow = 0
+gi_mode = 2
+mesh = ExtResource("147_rlqrh")
+
+[node name="牌_滤毒_back" type="MeshInstance3D" parent="Signs" unique_id=422567951]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 12.925, 1.4, -17.44)
+layers = 2
+material_override = ExtResource("42_vk14r")
+gi_mode = 2
+mesh = ExtResource("148_ukbdf")
+
+[node name="牌_战时" type="MeshInstance3D" parent="Signs" unique_id=1954315904]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 9.972, 1.5, -17.23)
+layers = 2
+material_override = SubResource("StandardMaterial3D_3xt03")
+cast_shadow = 0
+gi_mode = 2
+mesh = ExtResource("150_mku8a")
+
+[node name="牌_战时_back" type="MeshInstance3D" parent="Signs" unique_id=185647039]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 9.972, 1.5, -17.23)
+layers = 2
+material_override = ExtResource("42_vk14r")
+gi_mode = 2
+mesh = ExtResource("151_j3de3")
+
+[node name="牌_平时" type="MeshInstance3D" parent="Signs" unique_id=989292886]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 9.972, 1.5, -19.53)
+layers = 2
+material_override = SubResource("StandardMaterial3D_6cfyb")
+cast_shadow = 0
+gi_mode = 2
+mesh = ExtResource("153_gdwbw")
+
+[node name="牌_平时_back" type="MeshInstance3D" parent="Signs" unique_id=1686821144]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 9.972, 1.5, -19.53)
+layers = 2
+material_override = ExtResource("42_vk14r")
+gi_mode = 2
+mesh = ExtResource("154_vcdsd")
+
+[node name="牌_密闭" type="MeshInstance3D" parent="Signs" unique_id=652755762]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 8.57, 1.55, -12.42)
+layers = 2
+material_override = SubResource("StandardMaterial3D_gbyhj")
+cast_shadow = 0
+gi_mode = 2
+mesh = ExtResource("156_0e6c5")
+
+[node name="牌_密闭_back" type="MeshInstance3D" parent="Signs" unique_id=465914434]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 8.57, 1.55, -12.42)
+layers = 2
+material_override = ExtResource("42_vk14r")
+gi_mode = 2
+mesh = ExtResource("157_nxkn5")
+
+[node name="Probes" type="Node3D" parent="." unique_id=266542021]
+
+[node name="Refl_A" type="ReflectionProbe" parent="Probes" unique_id=1630228950]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -5.9)
+intensity = 0.9
+blend_distance = 0.6
+max_distance = 30.0
+size = Vector3(2.8, 2.7, 15.2)
+origin_offset = Vector3(0, 0.1, 1.2)
+box_projection = true
+interior = true
+enable_shadows = true
+cull_mask = 1048571
+ambient_mode = 0
+
+[node name="Refl_B" type="ReflectionProbe" parent="Probes" unique_id=1726044034]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.3, -13.4)
+intensity = 0.9
+blend_distance = 0.6
+max_distance = 30.0
+size = Vector3(9.3, 2.7, 2.8)
+origin_offset = Vector3(1, 0.1, 0)
+box_projection = true
+interior = true
+enable_shadows = true
+cull_mask = 1048571
+ambient_mode = 0
+
+[node name="Refl_C" type="ReflectionProbe" parent="Probes" unique_id=754503406]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.3, 1.3, -13.4)
+intensity = 0.9
+blend_distance = 0.6
+max_distance = 30.0
+size = Vector3(4.9, 2.7, 2.8)
+box_projection = true
+interior = true
+enable_shadows = true
+cull_mask = 1048571
+ambient_mode = 0
+
+[node name="Refl_R" type="ReflectionProbe" parent="Probes" unique_id=65221145]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 1.4, -18.2)
+intensity = 0.9
+blend_distance = 0.6
+max_distance = 30.0
+size = Vector3(4.3, 2.9, 6.5)
+origin_offset = Vector3(0, 0.2, 0)
+box_projection = true
+interior = true
+enable_shadows = true
+cull_mask = 1048571
+ambient_mode = 0
+
+[node name="Mist_A" type="FogVolume" parent="Probes" unique_id=714989292]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, -7)
+size = Vector3(2.7, 0.9, 13)
+material = SubResource("FogMaterial_hvefx")
+
+[node name="Mist_B" type="FogVolume" parent="Probes" unique_id=133235688]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0.3, -13.4)
+size = Vector3(8.8, 1.1, 2.7)
+material = SubResource("FogMaterial_rvwj6")
+
+[node name="Mist_C" type="FogVolume" parent="Probes" unique_id=1471390050]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 0.35, -13.4)
+size = Vector3(4.6, 1.2, 2.7)
+material = SubResource("FogMaterial_jfr6d")
+
+[node name="LightmapGI" type="LightmapGI" parent="." unique_id=187567148]
+quality = 2
+bounces = 5
+bounce_indirect_energy = 1.35
+directional = true
+interior = true
+denoiser_strength = 0.12
+max_texture_size = 4096
+environment_mode = 0
+generate_probes_subdiv = 3
+light_data = ExtResource("158_8xshx")
+
+[node name="Solid" type="StaticBody3D" parent="." unique_id=1386690477]
+
+[node name="ground" type="CollisionShape3D" parent="Solid" unique_id=541071112]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -0.5, -10)
+shape = SubResource("BoxShape3D_vw5e5")
+
+[node name="a_left" type="CollisionShape3D" parent="Solid" unique_id=1196017343]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.85, 1.3, -6.6)
+shape = SubResource("BoxShape3D_sqlpq")
+
+[node name="a_right" type="CollisionShape3D" parent="Solid" unique_id=266628409]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.85, 1.3, -5.225)
+shape = SubResource("BoxShape3D_sabwe")
+
+[node name="a_end" type="CollisionShape3D" parent="Solid" unique_id=1595768338]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 1.92)
+shape = SubResource("BoxShape3D_5ar2f")
+
+[node name="b_left" type="CollisionShape3D" parent="Solid" unique_id=307884773]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.3, -15.25)
+shape = SubResource("BoxShape3D_dnu8h")
+
+[node name="b_right" type="CollisionShape3D" parent="Solid" unique_id=654489207]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.975, 1.3, -11.55)
+shape = SubResource("BoxShape3D_rg5kn")
+
+[node name="gate-1" type="CollisionShape3D" parent="Solid" unique_id=899254897]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.825, 1.3, -14.575)
+shape = SubResource("BoxShape3D_mmrg0")
+
+[node name="gate1" type="CollisionShape3D" parent="Solid" unique_id=673753331]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.825, 1.3, -12.225)
+shape = SubResource("BoxShape3D_ydk8r")
+
+[node name="leaf" type="CollisionShape3D" parent="Solid" unique_id=927481643]
+transform = Transform3D(0.99254614, 0, 0.12186935, 0, 1, 0, -0.12186935, 0, 0.99254614, 7.82, 1.1, -14.005)
+shape = SubResource("BoxShape3D_aowjy")
+
+[node name="c_right" type="CollisionShape3D" parent="Solid" unique_id=2047303140]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 1.3, -11.55)
+shape = SubResource("BoxShape3D_wdh60")
+
+[node name="c_end" type="CollisionShape3D" parent="Solid" unique_id=1883249245]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.02, 1.3, -13.4)
+shape = SubResource("BoxShape3D_uydpw")
+
+[node name="c_left1" type="CollisionShape3D" parent="Solid" unique_id=1157346965]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.675, 1.3, -14.95)
+shape = SubResource("BoxShape3D_ddg6v")
+
+[node name="c_left2" type="CollisionShape3D" parent="Solid" unique_id=287241505]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.7, 1.3, -14.95)
+shape = SubResource("BoxShape3D_ctevp")
+
+[node name="r_left" type="CollisionShape3D" parent="Solid" unique_id=979401950]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.8, 1.3, -18.2)
+shape = SubResource("BoxShape3D_fltfr")
+
+[node name="r_right" type="CollisionShape3D" parent="Solid" unique_id=2064396874]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 1.3, -18.2)
+shape = SubResource("BoxShape3D_8i65e")
+
+[node name="r_back" type="CollisionShape3D" parent="Solid" unique_id=1645103453]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 1.3, -21.85)
+shape = SubResource("BoxShape3D_ksekr")
+
+[node name="tank" type="CollisionShape3D" parent="Solid" unique_id=523711561]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.65, 0.4, -12.29)
+shape = SubResource("BoxShape3D_bdub6")
+
+[node name="bench" type="CollisionShape3D" parent="Solid" unique_id=1225793747]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.12, 0.25, -7)
+shape = SubResource("BoxShape3D_4xto4")
+
+[node name="blowers" type="CollisionShape3D" parent="Solid" unique_id=1759236132]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.7, -18.4)
+shape = SubResource("BoxShape3D_ocher")
+
+[node name="drums" type="CollisionShape3D" parent="Solid" unique_id=1785547426]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.98, 0.6, -18)
+shape = SubResource("BoxShape3D_d5n7f")
+
+[node name="table" type="CollisionShape3D" parent="Solid" unique_id=1349179570]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.95, 0.4, -20.78)
+shape = SubResource("BoxShape3D_50qn2")
+
+[node name="planks" type="CollisionShape3D" parent="Solid" unique_id=669450715]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.12, 0.7, -12.42)
+shape = SubResource("BoxShape3D_0ugx5")

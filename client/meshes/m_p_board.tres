@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/prop.gdshader" id="1_7w6e1"]
+[ext_resource type="Texture2D" path="res://assets/tex/noise.png" id="2_pth8s"]
+[ext_resource type="Texture2D" path="res://assets/props/board_a.jpg" id="3_q1syq"]
+[ext_resource type="Texture2D" path="res://assets/props/board_n.png" id="4_c7ojj"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_7w6e1")
+shader_parameter/tex_a = ExtResource("3_q1syq")
+shader_parameter/tex_n = ExtResource("4_c7ojj")
+shader_parameter/tint = null
+shader_parameter/dust = 0.35
+shader_parameter/noise = ExtResource("2_pth8s")
