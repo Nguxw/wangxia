@@ -23,6 +23,7 @@ const TYPES: Record<string, string> = {
   '.jpg': 'image/jpeg',
   '.woff2': 'font/woff2',
   '.glb': 'model/gltf-binary',
+  '.webp': 'image/webp',
 };
 const LETTER = 6000;
 const DOOR = readFileSync(new URL('./door.html', import.meta.url), 'utf8');
