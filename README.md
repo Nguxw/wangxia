@@ -56,6 +56,7 @@ npm run lan        # 打包，开成局域网主机
 npm test           # 迷宫、实体规则、存档、机器人通关、声音、联机
 npm run build      # 打包到 dist/，路径都是相对的
 npm run fonts      # 改了文字之后重新切字体，原始字体要自己放进 .font-src/
+npm run suit -- 模型.glb   # 换掉同伴的模型，要求见 docs/models.md
 ```
 
 - `src/sim/` 全部规则，不碰浏览器，测试和机器人直接跑它
@@ -64,7 +65,7 @@ npm run fonts      # 改了文字之后重新切字体，原始字体要自己�
 - `src/story/text.ts` 游戏里的全部文字
 - [docs/story.md](docs/story.md) 五层的剧情大纲（有剧透）
 - [docs/multiplayer.md](docs/multiplayer.md) 联机怎么连、怎么同步、规则改了什么
-- [docs/models.md](docs/models.md) 怎么把实体换成自己的 GLB 模型
+- [docs/models.md](docs/models.md) 怎么把同伴和实体换成自己的 GLB 模型
 
 推到 `main` 就会测试、打包、发布。
 
@@ -79,5 +80,7 @@ npm run fonts      # 改了文字之后重新切字体，原始字体要自己�
 ## 用到的东西
 
 [three.js](https://threejs.org)（MIT）画画面，[uqr](https://github.com/unjs/uqr)（MIT）画二维码，[jsQR](https://github.com/cozmo/jsQR)（Apache‑2.0）在浏览器不会扫码时顶上。
+
+同伴的模型和面罩后面的脸是用 [Meshy](https://www.meshy.ai) 生成的。
 
 字体：手写体是 [Long Cang](https://fonts.google.com/specimen/Long+Cang)，点阵体是 [Fusion Pixel](https://github.com/TakWolf/fusion-pixel-font)，都是 OFL 许可，许可证在 `src/ui/fonts/licenses/`。

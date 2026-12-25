@@ -11,7 +11,7 @@ import type { PlayerState } from '../sim/player';
 import type { Phase, SimEvent } from '../sim/sim';
 
 /** 两边不一样就不让连，免得各玩各的 */
-export const PROTO = 1;
+export const PROTO = 2;
 
 export interface Face {
   slot: number;
@@ -70,7 +70,7 @@ export interface Snap {
   down: boolean;
   you: PlayerState;
   battery: number;
-  crew: { slot: number; x: number; z: number; yaw: number; pitch: number; crouch: number; stride: number; speed: number; running: boolean; light: boolean; down: boolean }[];
+  crew: { slot: number; x: number; z: number; yaw: number; pitch: number; crouch: number; stride: number; speed: number; running: boolean; light: boolean; back: boolean; down: boolean }[];
   eater: { state: EaterState; x: number; z: number; steps: number; prey: number };
   lifts: { door: number; lamp: number; motion: number; travel: number }[];
 }
@@ -147,7 +147,7 @@ export function encodeSnap(s: Snap): Uint8Array<ArrayBuffer> {
   for (const l of s.lifts) w.u8(l.door * 255).u8(l.lamp * 200).u8(l.motion * 100).f32(l.travel);
   w.u8(s.crew.length);
   for (const m of s.crew)
-    w.u8(m.slot | (m.running ? 8 : 0) | (m.light ? 16 : 0) | (m.down ? 32 : 0))
+    w.u8(m.slot | (m.running ? 8 : 0) | (m.light ? 16 : 0) | (m.down ? 32 : 0) | (m.back ? 64 : 0))
       .u16((m.x + 2) * POS)
       .u16((m.z + 2) * POS)
       .u16(turn(m.yaw))
@@ -171,7 +171,7 @@ export function decodeSnap(b: Uint8Array): Snap | null {
     const lifts = [0, 1].map(() => ({ door: r.u8() / 255, lamp: r.u8() / 200, motion: r.u8() / 100, travel: r.f32() }));
     const crew = Array.from({ length: r.u8() }, () => {
       const f = r.u8();
-      return { slot: f & 7, running: !!(f & 8), light: !!(f & 16), down: !!(f & 32), x: r.u16() / POS - 2, z: r.u16() / POS - 2, yaw: r.u16() * (TAU / 65535), pitch: r.i8() / 80, crouch: r.u8() / 255, stride: r.u16() / 64, speed: r.u8() / 40 };
+      return { slot: f & 7, running: !!(f & 8), light: !!(f & 16), down: !!(f & 32), back: !!(f & 64), x: r.u16() / POS - 2, z: r.u16() / POS - 2, yaw: r.u16() * (TAU / 65535), pitch: r.i8() / 80, crouch: r.u8() / 255, stride: r.u16() / 64, speed: r.u8() / 40 };
     });
     return { time, ack, down, you, battery, eater, lifts, crew };
   } catch {
@@ -193,7 +193,7 @@ export function encodeInputs(list: readonly StepInput[]): Uint8Array<ArrayBuffer
       .i8(i.strafe * 127)
       .f32(i.yaw)
       .i8(i.pitch * 80)
-      .u8((i.run ? 1 : 0) | (i.crouch ? 2 : 0) | (i.light ? 4 : 0));
+      .u8((i.run ? 1 : 0) | (i.crouch ? 2 : 0) | (i.light ? 4 : 0) | (i.back ? 8 : 0));
   return w.done();
 }
 
@@ -210,7 +210,7 @@ export function decodeInputs(b: Uint8Array): StepInput[] {
       const pitch = r.i8() / 80;
       const f = r.u8();
       if (!Number.isFinite(yaw)) return [];
-      out.push({ seq: seq++, forward, strafe, yaw, pitch, run: !!(f & 1), crouch: !!(f & 2), light: !!(f & 4) });
+      out.push({ seq: seq++, forward, strafe, yaw, pitch, run: !!(f & 1), crouch: !!(f & 2), light: !!(f & 4), back: !!(f & 8) });
     }
   } catch {
     return [];

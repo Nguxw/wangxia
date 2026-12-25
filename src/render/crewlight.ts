@@ -10,13 +10,20 @@ import type { Uniforms } from './materials';
 const RAYS = 72;
 const FAR = 22;
 
-/** 手电从身体的哪儿照出来：右手，胸口偏上 */
-export function torchOf(m: Mate, pos: Vector3, dir: Vector3): void {
+/** 手电从身体的哪儿照出来：右手，胸口偏上。面前就是墙的时候往回收 */
+export function torchOf(m: Mate, occ: Occlusion, pos: Vector3, dir: Vector3): void {
   const cp = Math.cos(m.pitch);
   dir.set(-Math.sin(m.yaw) * cp, Math.sin(m.pitch), -Math.cos(m.yaw) * cp);
   const rx = Math.cos(m.yaw);
   const rz = -Math.sin(m.yaw);
-  pos.set(m.x + rx * 0.24 + dir.x * 0.42, 1.3 - 0.62 * m.crouch + dir.y * 0.3, m.z + rz * 0.24 + dir.z * 0.42);
+  pos.set(m.x + rx * 0.24 + dir.x * 0.45, 1.22 - 0.58 * m.crouch + dir.y * 0.33, m.z + rz * 0.24 + dir.z * 0.45);
+  const reach = occ.raycast(m.x, m.z, pos.x - m.x, pos.z - m.z, 0.7);
+  const arm = Math.hypot(pos.x - m.x, pos.z - m.z);
+  if (reach < arm + 0.06) {
+    const k = Math.max(0, reach - 0.08) / arm;
+    pos.x = m.x + (pos.x - m.x) * k;
+    pos.z = m.z + (pos.z - m.z) * k;
+  }
 }
 
 export class CrewLight {
@@ -42,12 +49,14 @@ export class CrewLight {
       uMateOf: { value: this.of },
       uMateFan: { value: this.tex },
       uBody: { value: this.body },
+      uFeet: { value: [new Vector4(), new Vector4(), new Vector4(), new Vector4()] },
       ...(shadows ? { uShadows: { value: 1 } } : {}),
     };
   }
 
   update(sim: Stage, mates: readonly Mate[], grid: LightGrid, dt: number): void {
     for (const b of this.body) b.z = b.w = 0;
+    for (const f of this.uniforms.uFeet!.value as Vector4[]) f.set(-99, -99, -99, -99);
     const me = sim.player;
     this.body[sim.slot]!.set(me.x, me.z, sim.scene === 'blackout' ? 0 : 1.74 - 0.66 * me.crouch, 1);
     const { occ } = sim.plan;
@@ -58,15 +67,7 @@ export class CrewLight {
       const lit = this.level[m.slot]!;
       if (lit < 0.02 || n >= 3) continue;
       const { p, d } = this;
-      torchOf(m, p, d);
-      // 手伸进墙里的时候往回收
-      const reach = occ.raycast(m.x, m.z, p.x - m.x, p.z - m.z, 0.7);
-      const arm = Math.hypot(p.x - m.x, p.z - m.z);
-      if (reach < arm + 0.06) {
-        const k = Math.max(0, reach - 0.08) / arm;
-        p.x = m.x + (p.x - m.x) * k;
-        p.z = m.z + (p.z - m.z) * k;
-      }
+      torchOf(m, occ, p, d);
       const flat = Math.hypot(d.x, d.z);
       const half = flat < 0.62 ? Math.PI : Math.min(Math.PI, Math.asin(Math.min(1, 0.6 / flat)) + 0.06);
       this.pos[n]!.set(p.x, p.y, p.z, lit);

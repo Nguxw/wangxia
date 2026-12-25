@@ -14,7 +14,8 @@
     "lan": "vite build && node server/main.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit && tsc --noEmit -p server",
-    "fonts": "node scripts/subset-fonts.mjs"
+    "fonts": "node scripts/subset-fonts.mjs",
+    "suit": "node scripts/suit.mjs"
   },
   "dependencies": {
     "jsqr": "^1.4.0",

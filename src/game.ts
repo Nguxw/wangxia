@@ -110,6 +110,7 @@ export class Game {
     this.input.onAsk = () => void this.grabMouse();
     this.coop = new Coop({
       ui: this.ui,
+      expect: () => this.view.expectCrew(),
       enter: (s, ready) => this.enterCrew(s, ready),
       hold: (t) => this.ui.loading(true, 1, t),
       begin: (card) => this.begin(card),

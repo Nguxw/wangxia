@@ -84,7 +84,7 @@ describe('座位', () => {
 
 describe('线上的格式', () => {
   it('走路的输入：压过再展开，和自己这边算的用的是同一份', () => {
-    const list = [0, 1, 2].map((k) => quantize({ seq: 100 + k, forward: 0.713, strafe: -0.33, yaw: 2.123456 + k, pitch: -0.4, run: k === 1, crouch: k === 2, light: true }));
+    const list = [0, 1, 2].map((k) => quantize({ seq: 100 + k, forward: 0.713, strafe: -0.33, yaw: 2.123456 + k, pitch: -0.4, run: k === 1, crouch: k === 2, light: true, back: k === 0 }));
     const back = decodeInputs(encodeInputs(list));
     expect(back.map(({ pitch: _, ...r }) => r)).toEqual(list.map(({ pitch: _, ...r }) => r));
     expect(decodeInputs(new Uint8Array([2, 0, 0]))).toEqual([]);
@@ -97,7 +97,7 @@ describe('线上的格式', () => {
       down: false,
       you: [12.345678, 90.1, 0.5, -0.5, 0.75, 0, 0.1, 0.2, 321.5],
       battery: 0.42,
-      crew: [{ slot: 2, x: 33.333, z: 44.444, yaw: 1.5, pitch: -0.3, crouch: 0.5, stride: 40.25, speed: 2.2, running: true, light: true, down: false }],
+      crew: [{ slot: 2, x: 33.333, z: 44.444, yaw: 1.5, pitch: -0.3, crouch: 0.5, stride: 40.25, speed: 2.2, running: true, light: true, back: true, down: false }],
       eater: { state: 'chase', x: 10, z: 20, steps: 9, prey: 2 },
       lifts: [
         { door: 1, lamp: 0.7, motion: 0, travel: 3 },
@@ -110,7 +110,7 @@ describe('线上的格式', () => {
     expect(r.you[0]).toBe(s.you[0]);
     expect(r.eater).toMatchObject({ state: 'chase', prey: 2, steps: 9 });
     expect(Math.abs(r.crew[0]!.x - 33.333)).toBeLessThan(0.005);
-    expect(r.crew[0]).toMatchObject({ slot: 2, running: true, light: true, down: false });
+    expect(r.crew[0]).toMatchObject({ slot: 2, running: true, light: true, back: true, down: false });
     expect(decodeSnap(b.slice(0, 20))).toBeNull();
     expect(decodeSnap(new Uint8Array(0))).toBeNull();
   });

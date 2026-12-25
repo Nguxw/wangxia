@@ -24,6 +24,8 @@ export interface Mate {
   speed: number;
   running: boolean;
   light: boolean;
+  /** 正在回头看 */
+  back: boolean;
   /** 被抓了，还没在梯口醒来 */
   down: boolean;
   online: boolean;

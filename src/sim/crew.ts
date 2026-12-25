@@ -32,6 +32,8 @@ export interface StepInput {
   run: boolean;
   crouch: boolean;
   light: boolean;
+  /** 正回头看：只影响别人眼里的样子 */
+  back: boolean;
 }
 
 export class CrewMember extends Member {
@@ -48,6 +50,7 @@ export class CrewMember extends Member {
   skew = 0;
   pitch = 0;
   crouching = false;
+  back = false;
   queue: StepInput[] = [];
   /** 结算到对方的第几步 */
   ack = 0;
@@ -62,7 +65,7 @@ export class CrewMember extends Member {
 
   constructor(slot: number, kit: { battery: number }, plan: Level1Sim['plan'], wobble: () => number) {
     super(slot, kit, plan, wobble, true);
-    this.pose = { slot, name: '', x: 0, z: 0, yaw: 0, pitch: 0, crouch: 0, stride: 0, speed: 0, running: false, light: false, down: false, online: false };
+    this.pose = { slot, name: '', x: 0, z: 0, yaw: 0, pitch: 0, crouch: 0, stride: 0, speed: 0, running: false, light: false, back: false, down: false, online: false };
   }
 
   /** 把排队的输入走完。正常一步对一步，攒多了就赶一赶 */
@@ -82,6 +85,7 @@ export class CrewMember extends Member {
       this.ack = i.seq;
       this.pitch = i.pitch;
       this.crouching = i.crouch;
+      this.back = i.back;
       this.player.update(TICK, i, sim.collider);
       // 他那边自己算着电量，这里只当裁判，不出声
       this.flashlight = i.light && this.kit.battery > 0;
@@ -102,6 +106,7 @@ export class CrewMember extends Member {
     o.speed = p.speed;
     o.running = p.running;
     o.light = this.flashlight && !this.down;
+    o.back = this.back && !this.down;
     o.down = this.down;
     o.online = this.online;
     return o;
@@ -223,6 +228,7 @@ export class CrewSim extends Level1Sim {
       } else if (m.slot === 0) {
         m.pitch = input.pitch;
         m.crouching = input.crouch;
+        m.back = !!input.back;
         this.stepPerson(m, dt, input);
       } else m.walk(this);
     }

@@ -25,6 +25,8 @@ const RELAY_WAIT = 12_000;
 export interface CoopGame {
   readonly ui: Ui;
   /** 换上这一局的世界，载入好了叫 ready */
+  /** 看样子要几个人一起玩了：先把同伴的模型下载起来 */
+  expect(): void;
   enter(session: Session, ready: () => void): void;
   /** 载入好了，等别人：黑着屏写一句话 */
   hold(text: string): void;
@@ -139,7 +141,7 @@ export class Coop {
     if (!code) return false;
     // 这个窗口刚才就是这间房的房主：标题上有“回到房间”，别去加入自己
     if (store.get('session', 'wangxia:host') === code && this.loadRoom()?.code === code) return false;
-    this.view.join({ code, name: this.name });
+    this.askCode(code);
     return true;
   }
 
@@ -152,8 +154,13 @@ export class Coop {
     return [
       mine ? ui.item(CREW.rejoin.replace('{c}', s.code), () => this.open(s)) : null,
       ui.item(CREW.host, () => this.open(null)),
-      ui.item(CREW.join, () => this.view.join({ code: store.get('session', 'wangxia:last') ?? '', name: this.name })),
+      ui.item(CREW.join, () => this.askCode(store.get('session', 'wangxia:last') ?? '')),
     ].filter((x) => !!x);
+  }
+
+  private askCode(code: string): void {
+    this.game.expect();
+    this.view.join({ code, name: this.name });
   }
 
   /** 按了 Esc：在房间里不会一下子就退出去 */
@@ -181,6 +188,7 @@ export class Coop {
   }
 
   private open(saved: SavedRoom | null): void {
+    this.game.expect();
     this.saved = saved;
     const room = new HostRoom(saved?.code ?? newCode(), this.name, saved?.seats);
     this.room = room;

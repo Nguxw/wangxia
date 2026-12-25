@@ -142,6 +142,9 @@ void main(){
   float a=texture(uAO,vP.xz/(uGridDim.xy*uGridDim.z)).r;
   float ao=(1.-.72*smoothstep(.02,.62,a))*mix(1.,nn.a,.55);
   vec3 E=(e*uLampTint+bounceAt(g)*uBounceTint)*ao+uAmbient;
+#ifdef CREW
+  E*=underfoot(vP.xz);
+#endif
   vec3 sp; vec3 fl=flashLight(vP,n,V,wet*.6,sp);
   float k=eaterDark(vP);
   float fuzz=pow(1.-max(V.y,0.),3.)*.35*(1.-wet);

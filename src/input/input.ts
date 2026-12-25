@@ -376,6 +376,7 @@ export class Input {
       interact: this.interactEdge,
       toggleLight: this.lightEdge,
       chalk: this.active && (this.mouseChalk || this.padChalk),
+      back: this.back,
     };
     this.interactEdge = this.lightEdge = false;
     return i;

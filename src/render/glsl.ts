@@ -90,6 +90,16 @@ float mateOpen(int i, vec2 h, float r){
   float u=a/(2.*uMateDir[i].w)+.5; if(u<=0.||u>=1.) return 0.;
   float d=texture(uMateFan,vec2(u,(float(i)+.5)/3.)).r; return smoothstep(d+.32,d+.1,r);
 }
+uniform vec4 uFeet[4];       // 两只脚踩在哪儿
+// 脚底下和身子底下压着的一团暗
+float underfoot(vec2 p){
+  float k=1.;
+  for(int j=0;j<4;j++){
+    vec4 b=uBody[j]; if(b.z<=0.||b.w>.5) continue; vec2 d=p-b.xy; float r=dot(d,d); if(r>1.6) continue;
+    vec2 u=p-uFeet[j].xy, v=p-uFeet[j].zw; k*=(1.-.42*exp(-r*7.))*(1.-.62*exp(-dot(u,u)*75.))*(1.-.62*exp(-dot(v,v)*75.));
+  }
+  return k;
+}
 // 人挡在光和墙之间，墙上就有人影
 float bodies(vec3 P, vec3 A, float owner){
   float k=1.;

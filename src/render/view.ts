@@ -13,6 +13,7 @@ import { sharedUniforms, type Uniforms } from './materials';
 import { Osd } from './osd';
 import { Post } from './post';
 import { Props3D } from './props3d';
+import { loadSuit } from './suit';
 import { bakeTextures, type TextureSet } from './textures';
 import { WorldMesh } from './world';
 
@@ -127,7 +128,32 @@ export class View {
     scene.add(this.world.group, this.props.group, this.chalk.group, this.eater.object, ...this.lifts.map((l) => l.group));
     this.exposure = 1;
     const batch = this.low ? 40 : 160;
-    return () => grid.bake(this.renderer, batch);
+    if (!this.crew) return () => grid.bake(this.renderer, batch);
+    // 联机要等同伴的模型下载好；网不好就先进去，下载好了再出现
+    const until = performance.now() + 20000;
+    const { crew: team } = this;
+    let dressed = false;
+    const dress = (): void => {
+      loadSuit(this.low).then(
+        (m) => {
+          if (this.crew !== team) return;
+          team.dress(m);
+          for (const t of team.textures) this.renderer.initTexture(t);
+          dressed = true;
+        },
+        () => setTimeout(() => this.crew === team && dress(), 3000),
+      );
+    };
+    dress();
+    return () => {
+      const k = grid.bake(this.renderer, batch);
+      return dressed || performance.now() > until ? k : Math.min(0.97, k);
+    };
+  }
+
+  /** 联机的模型提前下载，进了房间就不用等 */
+  expectCrew(): void {
+    loadSuit(this.low).catch(() => {});
   }
 
   /** 加载时就把所有着色器编译好，免得它第一次出现时卡住 */
@@ -253,6 +279,7 @@ export class View {
       if (vy < 0) d = Math.min(d, fp.y / -vy);
       else if (vy > 0) d = Math.min(d, (ROOM_H - fp.y) / vy);
       flashNear = (beam * 1.05) / (0.75 + d * d * 0.55);
+      if (this.crew) flashNear = Math.max(flashNear, beam * this.onMate(sim, fp, d));
       const bx = fp.x + (this.flashDir.x / flat) * Math.max(0.2, d - 0.35);
       const bz = fp.z + (this.flashDir.z / flat) * Math.max(0.2, d - 0.35);
       grid.spot.set(bx, bz, 0.7 + d * 0.16, (beam * 2.6) / (1 + d * d * 0.05));
@@ -305,6 +332,22 @@ export class View {
     this.post.render(r, cam, { time: t, dt, exposure: this.exposure, tape, glitch: this.glitch, gain: clamp01((this.exposure - 0.5) / 1.6), fade: this.fade });
     this.drawInfo = { calls: r.info.render.calls, tris: r.info.render.triangles, ms: performance.now() - t0 };
     r.info.reset();
+  }
+
+  /** 手电正打在同伴身上：衣服比墙亮，曝光得跟着收 */
+  private onMate(sim: Stage, from: Vector3, wall: number): number {
+    let most = 0;
+    const f = this.flashDir;
+    for (const m of sim.mates) {
+      if (m.down) continue;
+      const dx = m.x - from.x;
+      const dz = m.z - from.z;
+      const l = Math.hypot(dx, dz) || 1;
+      if (l > wall + 0.5) continue;
+      const off = Math.acos(clamp((dx * f.x + dz * f.z) / (l * (Math.hypot(f.x, f.z) || 1)), -1, 1)) * l;
+      most = Math.max(most, (0.95 * smoothstep(0.75, 0.15, off)) / (0.75 + l * l * 0.55));
+    }
+    return most;
   }
 
   /** 镜头正对着的地方，同伴的手电照得多亮 */

@@ -32,6 +32,8 @@ export interface SimInput {
   toggleLight: boolean;
   /** 粉笔：按住为 true */
   chalk: boolean;
+  /** 正回头看。规则用不上，只为让同伴看见 */
+  back?: boolean;
 }
 
 export const idleInput = (): SimInput => ({

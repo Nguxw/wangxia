@@ -254,7 +254,7 @@ export class MirrorSim implements Stage {
 
     // 走：先自己算，同时记下来发给房主
     stepLight(this, dt, input.toggleLight, (e) => this.events.push(e));
-    const i = quantize({ seq: this.seq++, forward: input.forward, strafe: input.strafe, yaw: input.yaw, pitch: input.pitch, run: input.run, crouch: input.crouch, light: this.flashlight });
+    const i = quantize({ seq: this.seq++, forward: input.forward, strafe: input.strafe, yaw: input.yaw, pitch: input.pitch, run: input.run, crouch: input.crouch, light: this.flashlight, back: !!input.back });
     const p = this.player;
     if (p.update(TICK, i, this.collider)) this.events.push({ type: 'step', running: p.running, crouching: i.crouch, surface: this.plan.zone[this.playerCell] === 3 ? 'metal' : 'carpet' });
     this.out.walk.push(i);
@@ -379,6 +379,7 @@ export class MirrorSim implements Stage {
         speed: lerp(p.speed, q.speed, t),
         running: p.running,
         light: p.light,
+        back: p.back,
         down: p.down,
       };
     });
